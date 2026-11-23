@@ -17,32 +17,24 @@ import EventsService from './pages/EventsService';
 import AwardsPromotions from './pages/AwardsPromotions';
 import FitnessManagement from './pages/FitnessManagement';
 import Users from './pages/Users';
+import PageNotice from './components/PageNotice';
 
 
 function App() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
 
   return (
     <div>
-      <header>
+      {!user && <header className="app-public-nav">
         <nav>
-          <Link to="/">Home</Link>&nbsp;
-
-
-          {user ? (
-            <button onClick={logout}>Logout</button>
-          ) : (
-            <>
-              <Link to="/login">Login</Link>&nbsp;
-              <Link to="/register">Register</Link>
-            </>
-          )}
-
-
-          <hr />
+          <div className="app-public-links">
+            <Link to="/">Home</Link>
+            <Link to="/login">Login</Link>
+            <Link to="/register">Register</Link>
+          </div>
         </nav>
-      </header>
+      </header>}
 
 
       <main>
@@ -53,13 +45,16 @@ function App() {
             element={
               <ProtectedRoute>
                 {!user?.role ? (
-                  <p>Your account is awaiting role assignment by an instructor. Refresh this page after your role has been assigned.</p>
+                  <PageNotice
+                    title="ACCOUNT PENDING"
+                    message="Your account is awaiting role assignment by an instructor. Refresh this page after your role has been assigned."
+                  />
                 ) : user.role === 'Cadet' ? (
                   <CadetHome />
                 ) : ['Instructor', 'Cadet Leader'].includes(user.role) ? (
                   <LeaderHome />
                 ) : (
-                  <p>Unregistered (role: {user.role})</p>
+                  <PageNotice title="ACCOUNT STATUS" message={`Unregistered (role: ${user.role})`} />
                 )}
               </ProtectedRoute>
             }
@@ -90,7 +85,9 @@ function App() {
             path="/users"
             element={
               <ProtectedRoute>
-                {user?.role === 'Instructor' ? <Users /> : <p>You do not have permission to view this page.</p>}
+                {user?.role === 'Instructor'
+                  ? <Users />
+                  : <PageNotice title="ACCESS DENIED" message="You do not have permission to view this page." />}
               </ProtectedRoute>
             }
           />

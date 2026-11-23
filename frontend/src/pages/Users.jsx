@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
+import AppSidebar from '../components/AppSidebar';
+import PageHeader from '../components/PageHeader';
+import './Users.css';
 
 export default function Users() {
   const [users, setUsers] = useState([]);
+  const [roleDrafts, setRoleDrafts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [assignmentError, setAssignmentError] = useState('');
+  const [assignmentMessage, setAssignmentMessage] = useState('');
   const [savingUserID, setSavingUserID] = useState(null);
 
   useEffect(() => {
@@ -34,6 +39,7 @@ export default function Users() {
 
   async function assignRole(userID, role) {
     setAssignmentError('');
+    setAssignmentMessage('');
     setSavingUserID(userID);
 
     try {
@@ -51,6 +57,12 @@ export default function Users() {
       setUsers((currentUsers) => currentUsers.map((user) => (
         user.userID === result.user.userID ? result.user : user
       )));
+      setRoleDrafts((currentDrafts) => {
+        const nextDrafts = { ...currentDrafts };
+        delete nextDrafts[userID];
+        return nextDrafts;
+      });
+      setAssignmentMessage('Role updated. The user will see the correct dashboard after refreshing or signing in again.');
     } catch (err) {
       setAssignmentError(err.message || 'Unable to assign role.');
     } finally {
@@ -59,64 +71,85 @@ export default function Users() {
   }
 
   return (
-    <section className="users-page">
-      <h1>Users</h1>
-      <p>Assign a role to each new account to enable its dashboard.</p>
+    <div className="users-screen">
+      <AppSidebar />
+      <main className="users-main">
+        <PageHeader title="Users" />
 
-      {loading ? (
-        <p>Loading users...</p>
-      ) : error ? (
-        <p className="error" role="alert">{error}</p>
-      ) : (
-        <>
-          {assignmentError && <p className="error" role="alert">{assignmentError}</p>}
-          {users.length === 0 ? (
-            <p>No users found.</p>
-          ) : (
-            <div className="users-table-wrapper">
-              <table className="users-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Role</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Assign role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {users.map((user) => (
-                    <tr key={user.userID ?? user.userid ?? user.email}>
-                      <td>{[user.first_name, user.last_name].filter(Boolean).join(' ') || '—'}</td>
-                      <td>{user.email}</td>
-                      <td>{user.role || 'Unassigned'}</td>
-                      <td>{user.accountStatus || '—'}</td>
-                      <td>
-                        {!user.role && user.accountStatus === 'pending' ? (
-                          <div className="user-role-actions">
-                            {['Cadet', 'Cadet Leader', 'Instructor'].map((role) => (
-                              <button
-                                key={role}
-                                type="button"
-                                disabled={savingUserID !== null}
-                                onClick={() => assignRole(user.userID, role)}
-                              >
-                                {savingUserID === user.userID ? `Assigning ${role}...` : role}
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          '—'
-                        )}
-                      </td>
+        <p className="users-intro">
+          Assign roles to new accounts or update a user's role as their responsibilities change.
+        </p>
+
+        {loading ? (
+          <p className="users-message">Loading users...</p>
+        ) : error ? (
+          <p className="users-alert" role="alert">{error}</p>
+        ) : (
+          <section className="users-panel" aria-label="User accounts">
+            {assignmentError && <p className="users-alert" role="alert">{assignmentError}</p>}
+            {assignmentMessage && <p className="users-success" role="status">{assignmentMessage}</p>}
+            {users.length === 0 ? (
+              <p>No users found.</p>
+            ) : (
+              <div className="users-table-wrapper">
+                <table className="users-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Name</th>
+                      <th scope="col">Email</th>
+                      <th scope="col">Role</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Manage role</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </>
-      )}
-    </section>
+                  </thead>
+                  <tbody>
+                    {users.map((user) => {
+                      const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
+                      const selectedRole = roleDrafts[user.userID] ?? user.role ?? '';
+
+                      return (
+                        <tr key={user.userID ?? user.userid ?? user.email}>
+                          <td>{name}</td>
+                          <td>{user.email}</td>
+                          <td>{user.role || 'Unassigned'}</td>
+                          <td>{user.accountStatus || '—'}</td>
+                          <td>
+                            <div className="user-role-actions">
+                              <select
+                                aria-label={`Role for ${name}`}
+                                value={selectedRole}
+                                disabled={savingUserID !== null}
+                                onChange={(event) => setRoleDrafts((currentDrafts) => ({
+                                  ...currentDrafts,
+                                  [user.userID]: event.target.value,
+                                }))}
+                              >
+                                <option value="" disabled>Select role</option>
+                                {['Cadet', 'Cadet Leader', 'Instructor'].map((role) => (
+                                  <option key={role} value={role}>{role}</option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                disabled={savingUserID !== null || !selectedRole || selectedRole === user.role}
+                                onClick={() => assignRole(user.userID, selectedRole)}
+                              >
+                                {savingUserID === user.userID
+                                  ? 'Saving...'
+                                  : user.role ? 'Update' : 'Assign'}
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        )}
+      </main>
+    </div>
   );
 }

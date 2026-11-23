@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
+import AppSidebar from "../components/AppSidebar";
+import PageHeader from "../components/PageHeader";
+import PageNotice from "../components/PageNotice";
 import "./CadetRecords.css";
 
 const emptyFitness = { sitUps: "", pushUps: "", mileTime: "" };
@@ -171,24 +174,15 @@ export default function CadetRecords() {
   }
 
   if (!canView) {
-    return <p>You do not have permission to view cadet records.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view cadet records." />;
   }
 
   return (
     <div className="cadet-records-page">
-      <aside className="records-sidebar">
-        <h2>JET TRACK</h2>
-        <nav>
-          <button title="Profile">👤</button>
-          <button title="Home">🏠</button>
-          <button title="Settings">⚙️</button>
-          <button title="History">🕒</button>
-          <button title="Help">❔</button>
-        </nav>
-      </aside>
+      <AppSidebar />
 
       <main className="records-main">
-        <h1>CADET RECORD &amp; TRACKING</h1>
+        <PageHeader title="CADET RECORD & TRACKING" />
 
         {cadetsError && <p className="error" role="alert">{cadetsError}</p>}
         {recordsError && <p className="error" role="alert">{recordsError}</p>}

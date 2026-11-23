@@ -15,7 +15,7 @@
   overflow: auto;
 
   background-color: #1600a5;
-  font-family: Georgia, serif;
+  font-family: inherit;
   color: black;
   box-sizing: border-box;
 }
@@ -85,29 +85,6 @@
 
   padding: 0 15px;
   box-sizing: border-box;
-}
-
-/* =================================
-   PAGE TITLE
-================================= */
-
-.profile-main h1 {
-  align-self: center;
-  justify-self: center;
-
-  margin: 0;
-
-  color: #ffe36e;
-
-  font-family: Impact, sans-serif;
-  font-size: clamp(21px, 3vw, 32px);
-  letter-spacing: 1px;
-
-  text-align: center;
-
-  text-shadow:
-    0 0 5px #ffe36e,
-    0 0 12px #ffe36e;
 }
 
 /* =================================
@@ -251,7 +228,7 @@
   border: 1px solid #777;
   background-color: #e5f5ff;
 
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 13px;
   box-sizing: border-box;
 }
@@ -352,10 +329,6 @@
     overflow-y: auto;
     padding: 10px;
     height: 100%;
-  }
-
-  .profile-main h1 {
-    font-size: 21px;
   }
 
   .profile-avatar-section {

@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
+import AppSidebar from "../components/AppSidebar";
+import PageHeader from "../components/PageHeader";
+import PageNotice from "../components/PageNotice";
 import "./FitnessManagement.css";
 
 const emptyFitness = { sitUps: "", pushUps: "", mileTime: "" };
@@ -124,32 +127,23 @@ export default function FitnessManagement() {
   }
 
   if (!canView) {
-    return <p>You do not have permission to view fitness records.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view fitness records." />;
   }
 
   return (
     <div className="fitness-page">
-      <aside className="fitness-sidebar">
-        <div className="fitness-sidebar-logo">✈</div>
-        <a href="/" title="Profile">👤</a>
-        <a href="/" title="Home">⌂</a>
-        <a href="/" title="Settings">⚙</a>
-        <a href="/" title="History">◷</a>
-        <a href="/" title="Help">?</a>
-      </aside>
+      <AppSidebar />
 
       <main className="fitness-main">
-        <header className="fitness-header">
-          <div className="fitness-brand">
-            <h1>JET <span>✈</span></h1>
-            <h2>TRACK</h2>
-          </div>
-          <h1 className="fitness-title">FITNESS SCORES TRACKING</h1>
-          <div className="fitness-management-icon">
-            <span>🏋️</span>
-            <h3>FITNESS<br />MANAGEMENT</h3>
-          </div>
-        </header>
+        <PageHeader
+          title="FITNESS SCORES TRACKING"
+          rightContent={(
+            <div className="fitness-management-icon">
+              <span>🏋️</span>
+              <h3>FITNESS<br />MANAGEMENT</h3>
+            </div>
+          )}
+        />
 
         <section className="fitness-controls">
           {canEdit ? (

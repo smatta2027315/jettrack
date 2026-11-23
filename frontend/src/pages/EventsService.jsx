@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
+import AppSidebar from "../components/AppSidebar";
+import PageHeader from "../components/PageHeader";
+import PageNotice from "../components/PageNotice";
 import "./EventsService.css";
 
 const emptyEvent = {
@@ -194,28 +197,15 @@ export default function EventsService() {
   }
 
   if (!canView) {
-    return <p>You do not have permission to view service hours.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view service hours." />;
   }
 
   return (
     <div className="events-service-page">
-      <aside className="events-sidebar">
-        <h2>JET TRACK</h2>
-        <nav aria-label="Events and service navigation">
-          <a href="/" title="Dashboard">⌂</a>
-          <a href="/cadet-profiles" title="Cadet Profiles">👤</a>
-          <a href="/cadet-records" title="Cadet Records">▤</a>
-        </nav>
-      </aside>
+      <AppSidebar />
 
       <main className="events-main">
-        <header className="events-header">
-          <div className="events-brand">
-            <h1>JET TRACK</h1>
-            <p>INTEGRITY - SERVICE - EXCELLENCE</p>
-          </div>
-          <h1>EVENTS &amp; SERVICE HOURS</h1>
-        </header>
+        <PageHeader title="EVENTS & SERVICE HOURS" />
 
         {error && <p className="events-message error" role="alert">{error}</p>}
         {message && <p className="events-message" role="status">{message}</p>}

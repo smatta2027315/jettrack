@@ -15,7 +15,7 @@
   overflow: auto;
 
   background-color: #1600a5;
-  font-family: Georgia, serif;
+  font-family: inherit;
   color: black;
   box-sizing: border-box;
 }
@@ -147,8 +147,9 @@
 .fitness-title {
   color: #ffe36e;
 
-  font-family: Impact, sans-serif;
-  font-size: clamp(18px, 3vw, 32px);
+  font-family: inherit;
+  font-size: clamp(24px, 3vw, 36px);
+  font-weight: 800;
 
   letter-spacing: 1px;
   text-align: center;
@@ -248,7 +249,8 @@
   min-height: 65px;
 
   border-radius: 13px;
-  border: 2px solid #294bff;
+  border: 2px solid #087dff;
+  background-color: #36b5f5;
 
   display: flex;
   align-items: center;
@@ -260,7 +262,7 @@
 }
 
 .fitness-field label {
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: clamp(15px, 2vw, 20px);
   font-weight: bold;
 
@@ -273,30 +275,34 @@
   width: 100%;
   height: 42px;
 
-  border: none;
+  border: 2px solid #183c91;
+  border-radius: 8px;
   outline: none;
 
-  background-color: transparent;
+  background-color: #fff;
+  padding: 0 10px;
 
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 20px;
   font-weight: bold;
 }
 
 /* FIELD COLORS */
-
 .situps-field {
-  background-color: #80d1f8;
+  background-color: #36b5f5;
 }
 
 .pushups-field {
-  background-color: #a6c5fa;
-  border-color: #9d7aff;
+  background-color: #36b5f5;
 }
 
 .mile-field {
-  background-color: #f7c4f0;
-  border-color: #e879f4;
+  background-color: #36b5f5;
+}
+
+.fitness-field input:focus {
+  border-color: #087dff;
+  box-shadow: 0 0 0 3px rgba(8, 125, 255, 0.2);
 }
 
 /* =================================
@@ -399,7 +405,7 @@
   }
 
   .fitness-title {
-    font-size: 20px;
+    font-size: 24px;
     white-space: normal;
   }
 

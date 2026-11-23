@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import { cadetRanks } from "../cadetOptions";
+import AppSidebar from "../components/AppSidebar";
+import PageHeader from "../components/PageHeader";
+import PageNotice from "../components/PageNotice";
 import "./CadetProfiles.css";
 
 const cadetPositions = ["Cadet", "Cadet Leader"];
@@ -220,28 +223,18 @@ export default function CadetProfiles() {
   ];
 
   if (!canViewProfiles) {
-    return <p>You do not have permission to view cadet profiles.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view cadet profiles." />;
   }
 
   return (
     <div className="cadet-profile-page">
 
-      {/* LEFT SIDEBAR */}
-      <aside className="profile-sidebar">
-        <h2>JET TRACK</h2>
-
-        <nav>
-          <button title="Profile">👤</button>
-          <button title="Home">🏠</button>
-          <button title="Settings">⚙️</button>
-          <button title="Help">❔</button>
-        </nav>
-      </aside>
+      <AppSidebar />
 
       {/* MAIN CONTENT */}
       <main className="profile-main">
 
-        <h1>CADET PROFILE & TRACKING</h1>
+        <PageHeader title="CADET PROFILE & TRACKING" />
 
         {/* PROFILE AVATAR */}
         <section className="profile-avatar-section">

@@ -23,25 +23,28 @@ export default function Register({ onSwitch }) {
   };
 
   return (
-    <div className="auth-box">
-      <h2>Register</h2>
-      {registered ? (
-        <p role="status">
-          Account created. An instructor must assign your role before you can access a dashboard.{' '}
-          <Link to="/login">Sign in</Link>
-        </p>
-      ) : (
-        <>
-          <form onSubmit={handleSubmit}>
-            <input value={first_name} onChange={e=>setFirstname(e.target.value)} placeholder="First name" />
-            <input value={last_name} onChange={e=>setLastname(e.target.value)} placeholder="Last name" />
-            <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" />
-            <input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" type="password" />
-            <button type="submit">Register</button>
-          </form>
-          {error && <div className="error" role="alert">{error}</div>}
-        </>
-      )}
+    <div className="register-page">
+      <Link className="auth-page-brand" to="/" aria-label="JET TRACK home">JET TRACK</Link>
+      <div className="auth-box">
+        <h2>Register</h2>
+        {registered ? (
+          <p role="status">
+            Account created. An instructor must assign your role before you can access a dashboard.{' '}
+            <Link to="/login">Sign in</Link>
+          </p>
+        ) : (
+          <>
+            <form onSubmit={handleSubmit}>
+              <input value={first_name} onChange={e=>setFirstname(e.target.value)} placeholder="First name" />
+              <input value={last_name} onChange={e=>setLastname(e.target.value)} placeholder="Last name" />
+              <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" />
+              <input value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" type="password" />
+              <button type="submit">Register</button>
+            </form>
+            {error && <div className="error" role="alert">{error}</div>}
+          </>
+        )}
+      </div>
     </div>
   );
 }

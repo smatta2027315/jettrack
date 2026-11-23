@@ -3,6 +3,9 @@
 
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
+import AppSidebar from '../components/AppSidebar';
+import PageHeader from '../components/PageHeader';
+import PageNotice from '../components/PageNotice';
 
 export default function CadetHome() {
   const { user } = useAuth();
@@ -22,88 +25,29 @@ export default function CadetHome() {
     },
   ];
 
-  // Log out the current user
-  async function handleLogout() {
-    try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
-    } finally {
-      navigate('/login', { replace: true });
-    }
-  }
-
   // Display loading message if user information is unavailable
   if (!user) {
-    return <p>Loading Cadet Dashboard...</p>;
+    return <PageNotice title="DASHBOARD" message="Loading Cadet Dashboard..." />;
   }
 
   // Only Cadets can access this dashboard
   if (user.role !== "Cadet") {
-    return <p>You do not have permission to view this page.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view this page." />;
   }
 
   return (
     <div className="leader-home">
 
-      {/* Sidebar */}
-      <aside className="leader-sidebar">
-
-        <div className="sidebar-logo">
-          <h2>JET</h2>
-          <h2>TRACK</h2>
-        </div>
-
-        {/* Sidebar Navigation */}
-        <nav className="sidebar-nav">
-
-          <button
-            title="Dashboard"
-            onClick={() => navigate('/')}
-          >
-            🏠
-          </button>
-
-          <button
-            title="My Profile"
-            onClick={() => navigate('/cadet-profiles')}
-          >
-            👤
-          </button>
-
-          <button
-            title="Settings"
-            onClick={() => navigate('/users')}
-          >
-            ⚙️
-          </button>
-
-          <button
-            title="Log Out"
-            onClick={handleLogout}
-          >
-            ↪
-          </button>
-
-        </nav>
-      </aside>
+      <AppSidebar />
 
       {/* Main Dashboard */}
       <main className="leader-main">
 
         {/* Welcome Header */}
-        <header className="leader-header">
-
-          <div className="jet-track-logo">
-            <h1>JET TRACK</h1>
-          </div>
-
-          <h2>
-            INTEGRITY - SERVICE - EXCELLENCE
-          </h2>
-
-        </header>
+        <PageHeader
+          title="DASHBOARD"
+          rightContent={<p className="leader-tagline">INTEGRITY - SERVICE - EXCELLENCE</p>}
+        />
 
         {/* Welcome Message */}
         <div className="leader-welcome">

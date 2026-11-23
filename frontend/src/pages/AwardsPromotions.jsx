@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import { cadetRanks } from "../cadetOptions";
+import AppSidebar from "../components/AppSidebar";
+import PageHeader from "../components/PageHeader";
+import PageNotice from "../components/PageNotice";
 import "./AwardsPromotions.css";
 
 const CUSTOM_AWARD = "__custom__";
@@ -214,30 +217,23 @@ export default function AwardsPromotions() {
   }
 
   if (!canView) {
-    return <p>You do not have permission to view awards and promotions.</p>;
+    return <PageNotice title="ACCESS DENIED" message="You do not have permission to view awards and promotions." />;
   }
 
   return (
     <div className="awards-page">
-      <aside className="awards-sidebar">
-        <div className="awards-sidebar-logo">✈</div>
-        <a href="/" title="Dashboard">⌂</a>
-        <a href="/cadet-profiles" title="Cadet Profiles">👤</a>
-        <a href="/cadet-records" title="Cadet Records">▤</a>
-      </aside>
+      <AppSidebar />
 
       <main className="awards-main">
-        <header className="awards-header">
-          <div className="awards-brand">
-            <h1>JET <span>✈</span></h1>
-            <h2>TRACK</h2>
-          </div>
-          <h1 className="awards-title">AWARDS &amp; PROMOTION TRACKING</h1>
-          <div className="awards-icon">
-            <span>🏅</span>
-            <h3>AWARDS &amp;<br />PROMOTIONS</h3>
-          </div>
-        </header>
+        <PageHeader
+          title="AWARDS & PROMOTION TRACKING"
+          rightContent={(
+            <div className="awards-icon">
+              <span>🏅</span>
+              <h3>AWARDS &amp;<br />PROMOTIONS</h3>
+            </div>
+          )}
+        />
 
         {error && <p className="awards-message error" role="alert">{error}</p>}
         {message && <p className="awards-message" role="status">{message}</p>}

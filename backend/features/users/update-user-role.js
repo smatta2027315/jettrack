@@ -20,28 +20,34 @@ router.patch('/:userID/role', async (req, res) => {
   }
 
   try {
-    const [updatedCount] = await db.user.update(
-      { role, accountStatus: 'active', roleApprovedBy: req.user.id },
-      {
-        where: {
-          userID,
-          role: null,
-          accountStatus: 'pending'
-        }
-      }
-    );
+    const user = await db.sequelize.transaction(async (transaction) => {
+      const account = await db.user.findByPk(userID, { transaction });
+      if (!account) return null;
 
-    if (updatedCount === 0) {
-      const user = await db.user.findByPk(userID);
-      if (!user) {
-        return res.status(404).json({ error: 'User not found' });
+      const updates = { role, roleApprovedBy: req.user.id };
+      if (!account.role && account.accountStatus === 'pending') {
+        updates.accountStatus = 'active';
       }
-      return res.status(409).json({ error: 'This account has already been assigned a role' });
+
+      await account.update(updates, { transaction });
+
+      if (['Cadet', 'Cadet Leader'].includes(role)) {
+        await db.cadet.update(
+          { position: role },
+          { where: { userID }, transaction }
+        );
+      }
+
+      return db.user.findByPk(userID, {
+        attributes: ['userID', 'email', 'first_name', 'last_name', 'role', 'accountStatus'],
+        transaction
+      });
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
     }
 
-    const user = await db.user.findByPk(userID, {
-      attributes: ['userID', 'email', 'first_name', 'last_name', 'role', 'accountStatus']
-    });
     return res.json({ user });
   } catch (err) {
     console.error(err);

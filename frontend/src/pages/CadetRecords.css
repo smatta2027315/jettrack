@@ -16,7 +16,7 @@
   overflow: auto;
 
   background-color: #1600a5;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: inherit;
   color: black;
   box-sizing: border-box;
 }
@@ -45,7 +45,7 @@
   writing-mode: vertical-rl;
   transform: rotate(180deg);
 
-  font-family: Arial, sans-serif;
+  font-family: inherit;
   font-size: 17px;
   color: #1600a3;
 
@@ -123,7 +123,7 @@
 .records-header h1 {
   color: #ffe46c;
 
-  font-family: Impact, "Arial Narrow", sans-serif;
+  font-family: inherit;
   font-size: clamp(25px, 3vw, 38px);
 
   letter-spacing: 1.5px;

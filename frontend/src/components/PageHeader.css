@@ -1,0 +1,70 @@
+.page-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 82px;
+  margin-bottom: 16px;
+}
+
+.page-header-brand {
+  display: flex;
+  flex-direction: column;
+  justify-self: start;
+  color: #a6c9ff;
+  font-size: clamp(20px, 3vw, 30px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 0.82;
+  text-decoration: none;
+  text-shadow: 2px 2px #3423a0;
+}
+
+.page-header-brand span:last-child {
+  color: #ffe16a;
+}
+
+.page-header-title {
+  grid-column: 2;
+  justify-self: center;
+  max-width: 100%;
+  margin: 0;
+  color: #ffe36e;
+  font-size: clamp(22px, 3vw, 36px);
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.15;
+  text-align: center;
+  text-shadow: 0 0 5px #ffe36e, 0 0 12px #ffe36e;
+}
+
+.page-header-accessory {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.page-header-brand:focus-visible {
+  outline: 3px solid #ffe36e;
+  outline-offset: 4px;
+}
+
+@media (max-width: 700px) {
+  .page-header {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: 6px;
+    min-height: 68px;
+  }
+
+  .page-header-brand {
+    font-size: clamp(16px, 4vw, 23px);
+  }
+
+  .page-header-title {
+    font-size: clamp(20px, 4vw, 28px);
+  }
+
+  .page-header-accessory {
+    display: none;
+  }
+}

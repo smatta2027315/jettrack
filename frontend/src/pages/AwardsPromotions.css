@@ -15,7 +15,7 @@
   overflow: auto;
 
   background-color: #1600a5;
-  font-family: Georgia, serif;
+  font-family: inherit;
   color: black;
   box-sizing: border-box;
 }
@@ -147,7 +147,7 @@
 .awards-title {
   color: #ffe36e;
 
-  font-family: Impact, sans-serif;
+  font-family: inherit;
   font-size: clamp(17px, 2.7vw, 29px);
 
   letter-spacing: 1px;
@@ -359,7 +359,7 @@
   min-height: 48px;
   padding: 10px 5px;
 
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 14px;
   font-weight: bold;
 
@@ -400,7 +400,7 @@
 
   background-color: #fff1d6;
 
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 13px;
 
   outline: none;
@@ -608,7 +608,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 13px;
 }
 

@@ -1,7 +1,7 @@
 
 import { useState } from 'react';
 import { useAuth } from '../AuthContext';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 
 export default function Login({ onSwitch }) {
   const [email, setEmail] = useState('');
@@ -29,11 +29,9 @@ export default function Login({ onSwitch }) {
 
   return (
     <div className="login-page">
+      <Link className="auth-page-brand" to="/" aria-label="JET TRACK home">JET TRACK</Link>
 
       <div className="login-box">
-
-        <h1>JET TRACK</h1>
-
         <h2>Welcome Back</h2>
 
         <p className="login-subtitle">

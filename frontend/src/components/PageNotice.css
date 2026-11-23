@@ -1,0 +1,10 @@
+.page-notice {
+  min-height: 100vh;
+  padding: 12px clamp(14px, 3vw, 36px);
+  color: #fff;
+  background: #1600a5;
+}
+
+.page-notice p {
+  margin-top: 20px;
+}
