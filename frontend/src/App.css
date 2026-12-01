@@ -52,23 +52,6 @@ textarea {
   background: #d9edff;
 }
 
-.auth-page-brand {
-  position: absolute;
-  top: 16px;
-  left: 20px;
-  color: #173da1;
-  font-size: 21px;
-  font-style: italic;
-  font-weight: 900;
-  letter-spacing: 0.04em;
-  text-decoration: none;
-}
-
-.auth-page-brand:focus-visible {
-  outline: 3px solid #2878bd;
-  outline-offset: 4px;
-}
-
 .auth-box {
   width: 100%;
   max-width: 400px;
@@ -431,24 +414,18 @@ button:disabled {
   box-shadow: 0 0 15px #168bff;
 }
 
+.leader-card:focus-visible {
+  outline: 4px solid #ffe36e;
+  outline-offset: 3px;
+}
+
 .leader-card-image {
   width: 100%;
   height: 100%;
   position: absolute;
   inset: 0;
   object-fit: contain;
-}
-
-.leader-card-title {
-  position: relative;
-  z-index: 1;
-  color: white;
-  font-size: clamp(15px, 2vw, 23px);
-  font-weight: bold;
-  text-align: center;
-  text-shadow:
-    2px 2px 4px #000,
-    0 0 8px #ffffff;
+  pointer-events: none;
 }
 
 /* MOBILE LAYOUT */
@@ -651,47 +628,19 @@ body:has(.leader-home) {
 .cadet-grid .leader-card {
   grid-column: auto;
 
-  position: relative;
-  height: 230px;
+  height: auto;
   min-height: 0;
-
   padding: 0;
-
   background-color: transparent;
   border: 3px solid #087dff;
-
   cursor: pointer;
-  overflow: hidden;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* Cadet Dashboard Images */
 .cadet-grid .leader-card-image {
+  display: block;
   width: 100%;
-  height: 100%;
-
-  position: absolute;
-  inset: 0;
-
-  object-fit: contain;
-}
-
-/* Cadet Dashboard Titles */
-.cadet-grid .leader-card-title {
-  position: relative;
-  z-index: 1;
-
-  color: white;
-  font-size: 20px;
-  font-weight: bold;
-  text-align: center;
-
-  text-shadow:
-    2px 2px 4px #000,
-    0 0 8px #ffffff;
+  height: auto;
 }
 
 /* Hover Effect */
@@ -708,9 +657,4 @@ body:has(.leader-home) {
     width: 85%;
     gap: 25px;
   }
-
-  .cadet-grid .leader-card {
-    height: 200px;
-  }
-
 }

@@ -1,15 +1,28 @@
 import { Link } from "react-router-dom";
 import "./PageHeader.css";
 
-export default function PageHeader({ title, rightContent = null }) {
+export default function PageHeader({
+  title,
+  image = null,
+  imageClassName = "",
+  rightContent = null,
+}) {
   return (
-    <header className="page-header">
+    <header className={`page-header${image ? " page-header-has-image" : ""}`}>
       <Link className="page-header-brand" to="/" aria-label="JET TRACK home">
-        <span>JET</span>
-        <span>TRACK</span>
+        <img src="/images/jet-track-logo.png" alt="" />
       </Link>
       <h1 className="page-header-title">{title}</h1>
-      <div className="page-header-accessory">{rightContent}</div>
+      <div className="page-header-accessory">
+        {rightContent}
+        {image && (
+          <img
+            className={`page-header-image ${imageClassName}`}
+            src={image}
+            alt=""
+          />
+        )}
+      </div>
     </header>
   );
 }

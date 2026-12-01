@@ -7,6 +7,7 @@ import PageNotice from "../components/PageNotice";
 import "./AwardsPromotions.css";
 
 const CUSTOM_AWARD = "__custom__";
+const today = () => new Date().toISOString().slice(0, 10);
 const ribbonOptions = [
   "Academic Ribbon",
   "Achievement Ribbon",
@@ -42,10 +43,12 @@ export default function AwardsPromotions() {
   const [draftPromotions, setDraftPromotions] = useState([]);
   const [draftAwards, setDraftAwards] = useState([]);
   const [selectedRank, setSelectedRank] = useState("");
+  const [promotionDate, setPromotionDate] = useState(today());
   const [currentRankDraft, setCurrentRankDraft] = useState("");
   const [selectedRibbon, setSelectedRibbon] = useState("");
   const [customAwardName, setCustomAwardName] = useState("");
   const [awardDescription, setAwardDescription] = useState("");
+  const [awardDate, setAwardDate] = useState(today());
   const [loadingCadets, setLoadingCadets] = useState(true);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -128,16 +131,24 @@ export default function AwardsPromotions() {
   }
 
   function beginEdit() {
-    setDraftPromotions(records.promotions.map(({ rank }) => rank));
-    setDraftAwards(records.awards.map(({ name, description }) => ({
+    setDraftPromotions(records.promotions.map(({ promotionID, rank, date }) => ({
+      promotionID,
+      rank,
+      date: date || today(),
+    })));
+    setDraftAwards(records.awards.map(({ awardID, name, description, date }) => ({
+      awardID,
       name,
       description: description || "",
+      date: date || today(),
     })));
     setSelectedRank("");
+    setPromotionDate(today());
     setCurrentRankDraft(selectedCadet.rank || records.currentRank || "");
     setSelectedRibbon("");
     setCustomAwardName("");
     setAwardDescription("");
+    setAwardDate(today());
     setEditing(true);
     setError("");
     setMessage("");
@@ -148,9 +159,17 @@ export default function AwardsPromotions() {
       setError("Select a promotion rank first.");
       return;
     }
-    setDraftPromotions((previous) => [...previous, selectedRank]);
+    if (!promotionDate) {
+      setError("Enter the date of the promotion.");
+      return;
+    }
+    setDraftPromotions((previous) => [...previous, {
+      rank: selectedRank,
+      date: promotionDate,
+    }]);
     setCurrentRankDraft(selectedRank);
     setSelectedRank("");
+    setPromotionDate(today());
     setError("");
   }
 
@@ -166,13 +185,18 @@ export default function AwardsPromotions() {
       setError("Award names must be 45 characters or fewer to fit the current database.");
       return;
     }
+    if (!awardDate) {
+      setError("Enter the date the award was received.");
+      return;
+    }
     setDraftAwards((previous) => [
       ...previous,
-      { name, description: awardDescription.trim() },
+      { name, description: awardDescription.trim(), date: awardDate },
     ]);
     setSelectedRibbon("");
     setCustomAwardName("");
     setAwardDescription("");
+    setAwardDate(today());
     setError("");
   }
 
@@ -187,7 +211,7 @@ export default function AwardsPromotions() {
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          promotions: draftPromotions.map((rank) => ({ rank })),
+          promotions: draftPromotions,
           awards: draftAwards,
           currentRank: currentRankDraft,
         }),
@@ -227,12 +251,8 @@ export default function AwardsPromotions() {
       <main className="awards-main">
         <PageHeader
           title="AWARDS & PROMOTION TRACKING"
-          rightContent={(
-            <div className="awards-icon">
-              <span>🏅</span>
-              <h3>AWARDS &amp;<br />PROMOTIONS</h3>
-            </div>
-          )}
+          image="/images/awards-promotions.png"
+          imageClassName="page-header-image-lowered"
         />
 
         {error && <p className="awards-message error" role="alert">{error}</p>}
@@ -288,22 +308,66 @@ export default function AwardsPromotions() {
                         ))}
                       </optgroup>
                     </select>
+                    <label htmlFor="promotion-date">Promotion date</label>
+                    <input
+                      id="promotion-date"
+                      type="date"
+                      required
+                      value={promotionDate}
+                      onChange={(e) => setPromotionDate(e.target.value)}
+                    />
                     <button type="button" onClick={addPromotion}>Record Promotion</button>
                     <p className="current-rank-draft">
-                      Rank after saving: <strong>{currentRankDraft || "No rank selected"}</strong>
+                      Current rank:
+                      <input
+                        aria-label="Current rank after saving"
+                        maxLength={45}
+                        required
+                        value={currentRankDraft}
+                        onChange={(e) => setCurrentRankDraft(e.target.value)}
+                      />
                     </p>
                   </>
                 )}
                 <div className="awards-record-list">
-                  {(editing ? draftPromotions : records.promotions.map(({ rank }) => rank)).length > 0 ? (
-                    (editing ? draftPromotions : records.promotions.map(({ rank }) => rank)).map((rank, index) => (
-                      <div className="awards-record-item" key={`${rank}-${index}`}>
-                        <span>{rank}</span>
+                  {(editing ? draftPromotions : records.promotions).length > 0 ? (
+                    (editing ? draftPromotions : records.promotions).map((promotion, index) => (
+                      <div className="awards-record-item" key={promotion.promotionID ?? `draft-${index}`}>
+                        {editing ? (
+                          <div className="awards-history-edit-fields">
+                            <input
+                              aria-label={`Promotion rank ${index + 1}`}
+                              maxLength={45}
+                              value={promotion.rank}
+                              onChange={(e) => setDraftPromotions((previous) => previous.map((item, itemIndex) => (
+                                itemIndex === index ? { ...item, rank: e.target.value } : item
+                              )))}
+                            />
+                            <input
+                              aria-label={`Promotion date ${index + 1}`}
+                              type="date"
+                              required
+                              value={promotion.date}
+                              onChange={(e) => setDraftPromotions((previous) => previous.map((item, itemIndex) => (
+                                itemIndex === index ? { ...item, date: e.target.value } : item
+                              )))}
+                            />
+                          </div>
+                        ) : (
+                          <span>
+                            {promotion.rank}
+                            {promotion.date && (
+                            <small className="awards-record-date">
+                              {promotion.date}
+                            </small>
+                            )}
+                          </span>
+                        )}
                         {editing && (
                           <button
                             type="button"
                             onClick={() => setDraftPromotions((previous) => previous.filter((_, itemIndex) => itemIndex !== index))}
-                            aria-label={`Remove ${rank} promotion`}
+                            aria-label={`Remove ${promotion.rank} promotion`}
                           >
                             Remove
                           </button>
@@ -347,16 +411,59 @@ export default function AwardsPromotions() {
                       onChange={(e) => setAwardDescription(e.target.value)}
                       placeholder="Award details"
                     />
+                    <label htmlFor="award-date">Award date</label>
+                    <input
+                      id="award-date"
+                      type="date"
+                      required
+                      value={awardDate}
+                      onChange={(e) => setAwardDate(e.target.value)}
+                    />
                     <button type="button" onClick={addAward}>Add Award</button>
                   </>
                 )}
                 <div className="awards-record-list">
                   {(editing ? draftAwards : records.awards).length > 0 ? (
                     (editing ? draftAwards : records.awards).map((award, index) => (
-                      <div className="awards-record-item" key={`${award.name}-${index}`}>
-                        <span>
-                          {award.name}{award.description ? ` — ${award.description}` : ""}
-                        </span>
+                      <div className="awards-record-item" key={award.awardID ?? `draft-${index}`}>
+                        {editing ? (
+                          <div className="awards-history-edit-fields">
+                            <input
+                              aria-label={`Award name ${index + 1}`}
+                              maxLength={45}
+                              value={award.name}
+                              onChange={(e) => setDraftAwards((previous) => previous.map((item, itemIndex) => (
+                                itemIndex === index ? { ...item, name: e.target.value } : item
+                              )))}
+                            />
+                            <textarea
+                              aria-label={`Award description ${index + 1}`}
+                              maxLength={500}
+                              value={award.description}
+                              onChange={(e) => setDraftAwards((previous) => previous.map((item, itemIndex) => (
+                                itemIndex === index ? { ...item, description: e.target.value } : item
+                              )))}
+                            />
+                            <input
+                              aria-label={`Award date ${index + 1}`}
+                              type="date"
+                              required
+                              value={award.date}
+                              onChange={(e) => setDraftAwards((previous) => previous.map((item, itemIndex) => (
+                                itemIndex === index ? { ...item, date: e.target.value } : item
+                              )))}
+                            />
+                          </div>
+                        ) : (
+                          <span>
+                            {award.name}{award.description ? ` — ${award.description}` : ""}
+                            {award.date && (
+                            <small className="awards-record-date">
+                              Awarded {award.date}
+                            </small>
+                            )}
+                          </span>
+                        )}
                         {editing && (
                           <button
                             type="button"

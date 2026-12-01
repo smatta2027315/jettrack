@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
+const { isSuperInstructor } = require('./role-policy');
 
 const allowedRoles = ['Cadet', 'Cadet Leader', 'Instructor'];
 
@@ -20,9 +21,12 @@ router.patch('/:userID/role', async (req, res) => {
   }
 
   try {
-    const user = await db.sequelize.transaction(async (transaction) => {
+    const outcome = await db.sequelize.transaction(async (transaction) => {
       const account = await db.user.findByPk(userID, { transaction });
       if (!account) return null;
+      if (isSuperInstructor(account.email) && role !== 'Instructor') {
+        return { error: 'role-locked' };
+      }
 
       const updates = { role, roleApprovedBy: req.user.id };
       if (!account.role && account.accountStatus === 'pending') {
@@ -31,9 +35,9 @@ router.patch('/:userID/role', async (req, res) => {
 
       await account.update(updates, { transaction });
 
-      if (['Cadet', 'Cadet Leader'].includes(role)) {
+      if (role === 'Cadet') {
         await db.cadet.update(
-          { position: role },
+          { position: 'Cadet' },
           { where: { userID }, transaction }
         );
       }
@@ -44,11 +48,14 @@ router.patch('/:userID/role', async (req, res) => {
       });
     });
 
-    if (!user) {
+    if (!outcome) {
       return res.status(404).json({ error: 'User not found' });
     }
+    if (outcome.error === 'role-locked') {
+      return res.status(403).json({ error: 'The Super Instructor account is permanently assigned the Instructor role' });
+    }
 
-    return res.json({ user });
+    return res.json({ user: outcome });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Server error' });

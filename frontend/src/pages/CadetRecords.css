@@ -239,6 +239,13 @@
   margin-bottom: 5px;
 }
 
+.records-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 /* AVATAR HEAD */
 
 .avatar-head {
@@ -445,6 +452,33 @@
 
 .records-row span + span {
   border-left: 1px solid rgba(0, 0, 120, 0.45);
+}
+
+.records-row span small,
+.records-award-item small {
+  display: block;
+  margin-top: 3px;
+  color: rgba(0, 0, 0, 0.68);
+  font-size: 10px;
+}
+
+.records-history-list {
+  margin-top: 18px;
+  border-top: 1px solid rgba(0, 0, 120, 0.35);
+}
+
+.records-history-list h3 {
+  margin: 10px 0 5px;
+  font-size: 13px;
+}
+
+.records-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(0, 0, 120, 0.25);
+  font-size: 11px;
 }
 
 /* =================================

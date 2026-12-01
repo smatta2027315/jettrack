@@ -5,7 +5,7 @@ import PageHeader from "../components/PageHeader";
 import PageNotice from "../components/PageNotice";
 import "./CadetRecords.css";
 
-const emptyFitness = { sitUps: "", pushUps: "", mileTime: "" };
+const emptyFitness = { sitUps: "", pushUps: "", mileTime: "", assessmentDate: "" };
 
 export default function CadetRecords() {
   const { user } = useAuth();
@@ -17,6 +17,7 @@ export default function CadetRecords() {
   const [cadetsError, setCadetsError] = useState("");
   const [selectedID, setSelectedID] = useState(null);
   const [records, setRecords] = useState(null);
+  const fitnessHistory = records?.fitnessHistory || [];
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [recordsError, setRecordsError] = useState("");
   const [mode, setMode] = useState("view");
@@ -112,12 +113,18 @@ export default function CadetRecords() {
   function handleUpdate() {
     if (!records) return;
     setFormData({
-      fitness: { ...records.fitness },
-      eventsText: records.events.map((event) => `${event.event} | ${event.hours}`).join("\n"),
-      promotionsText: records.promotions.map((promotion) => promotion.rank).join("\n"),
+      eventsText: records.events
+        .map((event) => `${event.event} | ${event.hours} | ${event.date || ""}`).join("\n"),
+      promotionsText: records.promotions
+        .map((promotion) => `${promotion.rank} | ${promotion.date || ""}`).join("\n"),
       awardsText: records.awards
-        .map((award) => `${award.name}${award.description ? ` | ${award.description}` : ""}`)
+        .map((award) => `${award.name} | ${award.description || ""} | ${award.date || ""}`)
         .join("\n"),
+      fitness: {
+        ...records.fitness,
+        assessmentDate: records.fitnessHistory?.[0]?.date || new Date().toISOString().slice(0, 10),
+        fitnessScoreID: records.fitnessHistory?.[0]?.FitnessScoreID,
+      },
     });
     setMode("edit");
     setMessage("");
@@ -133,13 +140,23 @@ export default function CadetRecords() {
     setMessage("");
 
     const events = lines(formData.eventsText).map((line) => {
-      const [event, hours] = line.split("|");
-      return { event: event?.trim() || "", hours: hours?.trim() || "" };
+      const [event, hours, date] = line.split("|");
+      return { event: event?.trim() || "", hours: hours?.trim() || "", date: date?.trim() || undefined };
     });
-    const promotions = lines(formData.promotionsText).map((rank) => ({ rank }));
+    const promotions = lines(formData.promotionsText).map((line) => {
+      const [rank, date] = line.split("|");
+      return { rank: rank?.trim() || "", date: date?.trim() || undefined };
+    });
     const awards = lines(formData.awardsText).map((line) => {
-      const [name, ...description] = line.split("|");
-      return { name: name.trim(), description: description.join("|").trim() };
+      const parts = line.split("|");
+      const name = parts.shift();
+      const lastPart = parts[parts.length - 1]?.trim();
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(lastPart || "") ? parts.pop() : undefined;
+      return {
+        name: name.trim(),
+        description: parts.join("|").trim(),
+        date: date?.trim() || undefined,
+      };
     });
 
     try {
@@ -182,7 +199,10 @@ export default function CadetRecords() {
       <AppSidebar />
 
       <main className="records-main">
-        <PageHeader title="CADET RECORD & TRACKING" />
+        <PageHeader
+          title="CADET RECORD & TRACKING"
+          image="/images/cadet-records.png"
+        />
 
         {cadetsError && <p className="error" role="alert">{cadetsError}</p>}
         {recordsError && <p className="error" role="alert">{recordsError}</p>}
@@ -190,7 +210,9 @@ export default function CadetRecords() {
 
         <div className="records-content">
           <section className="records-cadet-section">
-            <div className="records-avatar">👤</div>
+            <div className="records-avatar">
+              <img src="/images/cadet-avatar.png" alt="Cadet profile" />
+            </div>
             {selectedCadet && (
               <h3>{selectedCadet.last_name}, {selectedCadet.first_name}</h3>
             )}
@@ -252,6 +274,22 @@ export default function CadetRecords() {
               <section className="records-card fitness-card">
                 <h2>FITNESS SCORES</h2>
                 <div className="records-table">
+                  <div className="records-row">
+                    <span>Assessment date</span>
+                    {isEditing ? (
+                      <input
+                        type="date"
+                        aria-label="Fitness assessment date"
+                        value={formData.fitness.assessmentDate || ""}
+                        onChange={(e) => setFormData((previous) => ({
+                          ...previous,
+                          fitness: { ...previous.fitness, assessmentDate: e.target.value },
+                        }))}
+                      />
+                    ) : (
+                      <span>{fitnessHistory[0]?.date || "—"}</span>
+                    )}
+                  </div>
                   {[
                     ["Sit-Ups", "sitUps"],
                     ["Push-Ups", "pushUps"],
@@ -277,6 +315,21 @@ export default function CadetRecords() {
                     </div>
                   ))}
                 </div>
+                {!isEditing && fitnessHistory.length > 0 && (
+                  <div className="records-history-list">
+                    <h3>Assessment history</h3>
+                    {fitnessHistory.map((score) => (
+                      <div className="records-history-item" key={score.FitnessScoreID}>
+                        <strong>{score.date || "Date not recorded"}</strong>
+                        <span>
+                          Sit-ups: {score.sitUps === "" ? "—" : score.sitUps ?? "—"} ·
+                          {" "}Push-ups: {score.pushUps === "" ? "—" : score.pushUps ?? "—"} ·
+                          {" "}Mile: {score.mileTime || "—"}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </section>
 
               <section className="records-card events-card">
@@ -293,12 +346,12 @@ export default function CadetRecords() {
                       onChange={(e) => setFormData((previous) => ({
                         ...previous, eventsText: e.target.value,
                       }))}
-                      placeholder={"Enter each event on a new line:\nEvent Name | Hours"}
+                      placeholder={"Enter each event on a new line:\nEvent Name | Hours | YYYY-MM-DD"}
                     />
                   ) : currentRecords.events.length > 0 ? (
                     currentRecords.events.map((event) => (
                       <div className="records-row" key={event.servicehoursID}>
-                        <span>{event.event}</span>
+                        <span>{event.event}<small>{event.date || "Date not recorded"}</small></span>
                         <span>{event.hours}</span>
                       </div>
                     ))
@@ -306,7 +359,7 @@ export default function CadetRecords() {
                     <p className="records-no-data">No events recorded.</p>
                   )}
                 </div>
-                {isEditing && <small>Format: Event Name | Hours (one per line)</small>}
+                {isEditing && <small>Format: Event Name | Hours | YYYY-MM-DD (one per line)</small>}
               </section>
 
               <section className="records-card awards-card">
@@ -320,12 +373,13 @@ export default function CadetRecords() {
                       onChange={(e) => setFormData((previous) => ({
                         ...previous, promotionsText: e.target.value,
                       }))}
-                      placeholder="Enter each promotion rank on a new line"
+                      placeholder={"Enter each promotion on a new line:\nRank | YYYY-MM-DD"}
                     />
                   ) : currentRecords.promotions.length > 0 ? (
                     currentRecords.promotions.map((promotion) => (
                       <div className="records-award-item" key={promotion.promotionID}>
                         {promotion.rank}
+                        {promotion.date && <small>{promotion.date}</small>}
                       </div>
                     ))
                   ) : (
@@ -342,12 +396,13 @@ export default function CadetRecords() {
                       onChange={(e) => setFormData((previous) => ({
                         ...previous, awardsText: e.target.value,
                       }))}
-                      placeholder="Enter each award on a new line; use Name | Description"
+                      placeholder={"Enter each award on a new line:\nName | Description | YYYY-MM-DD"}
                     />
                   ) : currentRecords.awards.length > 0 ? (
                     currentRecords.awards.map((award) => (
                       <div className="records-award-item" key={award.awardID}>
                         {award.name}{award.description ? ` — ${award.description}` : ""}
+                        {award.date && <small>{award.date}</small>}
                       </div>
                     ))
                   ) : (

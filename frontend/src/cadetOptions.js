@@ -19,3 +19,26 @@ export const cadetRanks = {
     "Cadet Colonel",
   ],
 };
+
+export const cadetPositions = [
+  "Cadet",
+  "Corps commander",
+  "Director of Operation",
+  "Inspector General",
+  "Chief",
+  "Operation Commander",
+  "Alpha Flight Commander",
+  "Alpha Flight Commander Assistant",
+  "Bravo Flight Commander",
+  "Bravo Flight Commander Assistant",
+  "Charlie Flight Commander",
+  "Charlie Flight Commander Assistant",
+  "Public Affairs Supervisor",
+  "Public Affairs Leader",
+  "Personnel Supervisor",
+  "Personnel Leader",
+  "Fitness Supervisor",
+  "Fitness Leader",
+  "Logistics Supervisor",
+  "Logistics Leader",
+];

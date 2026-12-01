@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
+const { isSuperInstructor } = require('../users/role-policy');
+const { isValidCadetPosition, roleForCadetPosition } = require('./position-policy');
 
 // PUT /api/cadets/:cadetID - Update a cadet and their user details
 router.put('/:cadetID', async (req, res) => {
@@ -19,7 +21,7 @@ router.put('/:cadetID', async (req, res) => {
     typeof last_name !== 'string' || !last_name.trim() ||
     typeof rank !== 'string' || !rank.trim() ||
     !['Alpha', 'Bravo', 'Charlie'].includes(flight) ||
-    !['Cadet', 'Cadet Leader'].includes(position) ||
+    !isValidCadetPosition(position) ||
     grade_level === undefined ||
     grade_level === null ||
     grade_level === '' ||
@@ -38,6 +40,9 @@ router.put('/:cadetID', async (req, res) => {
       });
 
       if (!cadet) return null;
+      if (isSuperInstructor(cadet.user.email)) {
+        return { error: 'role-locked' };
+      }
 
       await cadet.update({
         rank: rank.trim(),
@@ -49,7 +54,7 @@ router.put('/:cadetID', async (req, res) => {
       await cadet.user.update({
         first_name: first_name.trim(),
         last_name: last_name.trim(),
-        role: position,
+        role: roleForCadetPosition(position),
       }, { transaction });
 
       return cadet;
@@ -57,6 +62,9 @@ router.put('/:cadetID', async (req, res) => {
 
     if (!updatedCadet) {
       return res.status(404).json({ error: 'Cadet not found' });
+    }
+    if (updatedCadet.error === 'role-locked') {
+      return res.status(403).json({ error: 'The Super Instructor account cannot be changed through cadet profiles' });
     }
 
     return res.json({

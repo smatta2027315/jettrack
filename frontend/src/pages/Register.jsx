@@ -24,7 +24,6 @@ export default function Register({ onSwitch }) {
 
   return (
     <div className="register-page">
-      <Link className="auth-page-brand" to="/" aria-label="JET TRACK home">JET TRACK</Link>
       <div className="auth-box">
         <h2>Register</h2>
         {registered ? (

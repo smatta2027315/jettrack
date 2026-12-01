@@ -100,6 +100,18 @@
   background: #fff;
 }
 
+.user-role-locked {
+  display: inline-block;
+  padding: 7px 9px;
+  border: 1px solid #183c91;
+  border-radius: 6px;
+  color: #152b66;
+  background: #dbeafe;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
 .user-role-actions button {
   padding: 8px 12px;
   border: 0;

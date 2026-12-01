@@ -68,19 +68,15 @@ export default function CadetHome() {
             <button
               className="leader-card"
               key={item.path}
+              aria-label={item.title}
               onClick={() => navigate(item.path)}
             >
 
               <img
                 src={item.image}
-                alt={item.title}
+                alt=""
                 className="leader-card-image"
               />
-
-              <span className="leader-card-title">
-                {item.title}
-              </span>
-
             </button>
 
           ))}

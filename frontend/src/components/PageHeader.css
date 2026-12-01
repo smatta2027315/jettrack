@@ -9,20 +9,16 @@
 }
 
 .page-header-brand {
-  display: flex;
-  flex-direction: column;
+  display: block;
   justify-self: start;
-  color: #a6c9ff;
-  font-size: clamp(20px, 3vw, 30px);
-  font-style: italic;
-  font-weight: 900;
-  line-height: 0.82;
-  text-decoration: none;
-  text-shadow: 2px 2px #3423a0;
+  width: clamp(120px, 16vw, 190px);
+  max-width: 100%;
 }
 
-.page-header-brand span:last-child {
-  color: #ffe16a;
+.page-header-brand img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .page-header-title {
@@ -44,6 +40,17 @@
   justify-self: end;
 }
 
+.page-header-image {
+  display: block;
+  width: 128px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.page-header-image-lowered {
+  transform: translateY(8px);
+}
+
 .page-header-brand:focus-visible {
   outline: 3px solid #ffe36e;
   outline-offset: 4px;
@@ -57,7 +64,7 @@
   }
 
   .page-header-brand {
-    font-size: clamp(16px, 4vw, 23px);
+    width: clamp(80px, 20vw, 112px);
   }
 
   .page-header-title {
@@ -66,5 +73,14 @@
 
   .page-header-accessory {
     display: none;
+  }
+
+  .page-header-has-image .page-header-accessory {
+    display: block;
+  }
+
+  .page-header-image {
+    width: 72px;
+    height: 64px;
   }
 }

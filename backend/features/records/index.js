@@ -38,9 +38,9 @@ function isValidDate(value) {
 }
 
 async function loadCadetRecords(cadetID) {
-  const [cadet, fitness, serviceHours, awards, promotions] = await Promise.all([
+  const [cadet, fitnessScores, serviceHours, awards, promotions] = await Promise.all([
     db.cadet.findByPk(cadetID, { attributes: ['rank'] }),
-    db.fitnessscore.findOne({
+    db.fitnessscore.findAll({
       where: { cadetID },
       order: [['assessment_date', 'DESC'], ['FitnessScoreID', 'DESC']],
     }),
@@ -63,10 +63,17 @@ async function loadCadetRecords(cadetID) {
     cadetID,
     currentRank: cadet?.rank ?? '',
     fitness: {
-      sitUps: fitness?.sit_ups ?? '',
-      pushUps: fitness?.push_ups ?? '',
-      mileTime: formatMileRun(fitness?.mile_run),
+      sitUps: fitnessScores[0]?.sit_ups ?? '',
+      pushUps: fitnessScores[0]?.push_ups ?? '',
+      mileTime: formatMileRun(fitnessScores[0]?.mile_run),
     },
+    fitnessHistory: fitnessScores.map((record) => ({
+      FitnessScoreID: record.FitnessScoreID,
+      date: record.assessment_date,
+      sitUps: record.sit_ups ?? '',
+      pushUps: record.push_ups ?? '',
+      mileTime: formatMileRun(record.mile_run),
+    })),
     events: serviceHours.map((record) => ({
       servicehoursID: record.servicehoursID,
       eventID: record.eventID,
@@ -91,8 +98,8 @@ async function loadCadetRecords(cadetID) {
 router.use(auth);
 
 router.get('/events', async (req, res) => {
-  if (!['Instructor', 'Cadet Leader'].includes(req.user.role)) {
-    return res.status(403).json({ error: 'Forbidden: You cannot manage unit events' });
+  if (!readableRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Forbidden: You cannot view unit events' });
   }
 
   try {
@@ -130,6 +137,43 @@ router.post('/events', async (req, res) => {
       description: description.trim(),
     });
     return res.status(201).json(event);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.put('/events/:eventID', async (req, res) => {
+  if (req.user.role !== 'Instructor') {
+    return res.status(403).json({ error: 'Forbidden: Only instructors can update events' });
+  }
+
+  const eventID = Number(req.params.eventID);
+  if (!Number.isSafeInteger(eventID) || eventID < 1) {
+    return res.status(400).json({ error: 'A valid event ID is required' });
+  }
+
+  const { event_name, event_date, location, description } = req.body;
+  if (
+    typeof event_name !== 'string' || !event_name.trim() || event_name.trim().length > 50 ||
+    !isValidDate(event_date) ||
+    typeof location !== 'string' || !location.trim() || location.trim().length > 100 ||
+    typeof description !== 'string' || !description.trim() || description.trim().length > 500
+  ) {
+    return res.status(400).json({ error: 'Event name, valid date, location, and description are required' });
+  }
+
+  try {
+    const event = await db.event.findByPk(eventID);
+    if (!event) return res.status(404).json({ error: 'Event not found' });
+
+    await event.update({
+      event_name: event_name.trim(),
+      event_date,
+      location: location.trim(),
+      description: description.trim(),
+    });
+    return res.json(event);
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: 'Server error' });
@@ -184,6 +228,66 @@ router.post('/service-hours', async (req, res) => {
   }
 });
 
+router.put('/service-hours/:serviceHoursID', async (req, res) => {
+  if (!editableRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can update service hours' });
+  }
+
+  const serviceHoursID = Number(req.params.serviceHoursID);
+  const parsedEventID = Number(req.body.eventID);
+  const { hours, service_date } = req.body;
+  if (
+    !Number.isSafeInteger(serviceHoursID) || serviceHoursID < 1 ||
+    !Number.isSafeInteger(parsedEventID) || parsedEventID < 1 ||
+    !Number.isInteger(Number(hours)) || Number(hours) < 1 ||
+    !isValidDate(service_date)
+  ) {
+    return res.status(400).json({ error: 'Select a valid event, service date, and positive number of hours' });
+  }
+
+  try {
+    const [serviceRecord, event] = await Promise.all([
+      db.servicehours.findByPk(serviceHoursID),
+      db.event.findByPk(parsedEventID),
+    ]);
+    if (!serviceRecord) return res.status(404).json({ error: 'Service hour record not found' });
+    if (!event) return res.status(404).json({ error: 'Event not found' });
+
+    await serviceRecord.update({
+      eventID: parsedEventID,
+      hours: Number(hours),
+      service_date,
+    });
+    return res.json(await loadCadetRecords(serviceRecord.cadetID));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.delete('/service-hours/:serviceHoursID', async (req, res) => {
+  if (!editableRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can delete service hours' });
+  }
+
+  const serviceHoursID = Number(req.params.serviceHoursID);
+  if (!Number.isSafeInteger(serviceHoursID) || serviceHoursID < 1) {
+    return res.status(400).json({ error: 'Invalid service hour record ID' });
+  }
+
+  try {
+    const serviceRecord = await db.servicehours.findByPk(serviceHoursID);
+    if (!serviceRecord) return res.status(404).json({ error: 'Service hour record not found' });
+
+    const cadetID = serviceRecord.cadetID;
+    await serviceRecord.destroy();
+    return res.json(await loadCadetRecords(cadetID));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
 router.get('/:cadetID', async (req, res) => {
   if (!readableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot view cadet records' });
@@ -200,6 +304,77 @@ router.get('/:cadetID', async (req, res) => {
       return res.status(404).json({ error: 'Cadet not found' });
     }
 
+    return res.json(await loadCadetRecords(cadetID));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.put('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
+  if (!editableRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can update fitness history' });
+  }
+
+  const cadetID = Number(req.params.cadetID);
+  const fitnessScoreID = Number(req.params.fitnessScoreID);
+  const { fitness, date } = req.body;
+  const mileRun = parseMileRun(fitness?.mileTime);
+  if (
+    !Number.isSafeInteger(cadetID) || cadetID < 1 ||
+    !Number.isSafeInteger(fitnessScoreID) || fitnessScoreID < 1 ||
+    !fitness || typeof fitness !== 'object' ||
+    !isIntegerScore(fitness.sitUps) ||
+    !isIntegerScore(fitness.pushUps) ||
+    Number.isNaN(mileRun) ||
+    !isValidDate(date)
+  ) {
+    return res.status(400).json({ error: 'Enter valid fitness scores and an assessment date' });
+  }
+
+  try {
+    const score = await db.fitnessscore.findOne({
+      where: { FitnessScoreID: fitnessScoreID, cadetID },
+    });
+    if (!score) return res.status(404).json({ error: 'Fitness assessment not found' });
+
+    const parseScore = (value) => (
+      value === '' || value === null || value === undefined ? null : Number(value)
+    );
+    await score.update({
+      sit_ups: parseScore(fitness.sitUps),
+      push_ups: parseScore(fitness.pushUps),
+      mile_run: mileRun,
+      assessment_date: date,
+    });
+    return res.json(await loadCadetRecords(cadetID));
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.delete('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
+  if (!editableRoles.includes(req.user.role)) {
+    return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can delete fitness history' });
+  }
+
+  const cadetID = Number(req.params.cadetID);
+  const fitnessScoreID = Number(req.params.fitnessScoreID);
+  if (
+    !Number.isSafeInteger(cadetID) || cadetID < 1 ||
+    !Number.isSafeInteger(fitnessScoreID) || fitnessScoreID < 1
+  ) {
+    return res.status(400).json({ error: 'Invalid fitness assessment ID' });
+  }
+
+  try {
+    const score = await db.fitnessscore.findOne({
+      where: { FitnessScoreID: fitnessScoreID, cadetID },
+    });
+    if (!score) return res.status(404).json({ error: 'Fitness assessment not found' });
+
+    await score.destroy();
     return res.json(await loadCadetRecords(cadetID));
   } catch (err) {
     console.error(err);
@@ -230,7 +405,10 @@ router.put('/:cadetID', async (req, res) => {
       !fitness || typeof fitness !== 'object' ||
       !isIntegerScore(fitness.sitUps) ||
       !isIntegerScore(fitness.pushUps) ||
-      Number.isNaN(mileRun)
+      Number.isNaN(mileRun) ||
+      (fitness.fitnessScoreID !== undefined &&
+        (!Number.isSafeInteger(fitness.fitnessScoreID) || fitness.fitnessScoreID < 1)) ||
+      (fitness.assessmentDate !== undefined && !isValidDate(fitness.assessmentDate))
     ) {
       return res.status(400).json({ error: 'Invalid fitness score data' });
     }
@@ -241,7 +419,8 @@ router.put('/:cadetID', async (req, res) => {
     events.some((item) =>
       !item || typeof item.event !== 'string' || !item.event.trim() ||
       item.event.trim().length > 50 ||
-      !Number.isInteger(Number(item.hours)) || Number(item.hours) <= 0
+      !Number.isInteger(Number(item.hours)) || Number(item.hours) <= 0 ||
+      (item.date !== undefined && !isValidDate(item.date))
     )
   )) {
     return res.status(400).json({ error: 'Invalid event or service hour data' });
@@ -252,6 +431,7 @@ router.put('/:cadetID', async (req, res) => {
     awards.some((item) =>
       !item || typeof item.name !== 'string' || !item.name.trim() ||
       item.name.trim().length > 45 ||
+      (item.date !== undefined && !isValidDate(item.date)) ||
       (item.description !== undefined && (
         typeof item.description !== 'string' || item.description.length > 500
       ))
@@ -264,7 +444,8 @@ router.put('/:cadetID', async (req, res) => {
     !Array.isArray(promotions) ||
     promotions.some((item) =>
       !item || typeof item.rank !== 'string' || !item.rank.trim() ||
-      item.rank.trim().length > 45
+      item.rank.trim().length > 45 ||
+      (item.date !== undefined && !isValidDate(item.date))
     )
   )) {
     return res.status(400).json({ error: 'Invalid promotion data' });
@@ -281,18 +462,19 @@ router.put('/:cadetID', async (req, res) => {
     const cadet = await db.cadet.findByPk(cadetID);
     if (!cadet) return res.status(404).json({ error: 'Cadet not found' });
 
-    await db.sequelize.transaction(async (transaction) => {
-      if (currentRank !== undefined) {
-        await cadet.update({ rank: currentRank.trim() }, { transaction });
-      }
-
+    const outcome = await db.sequelize.transaction(async (transaction) => {
       if (fitness !== undefined) {
         const score = await db.fitnessscore.findOne({
-          where: { cadetID },
+          where: fitness.fitnessScoreID !== undefined
+            ? { FitnessScoreID: fitness.fitnessScoreID, cadetID }
+            : { cadetID },
           order: [['assessment_date', 'DESC'], ['FitnessScoreID', 'DESC']],
           transaction,
           lock: transaction.LOCK.UPDATE,
         });
+        if (fitness.fitnessScoreID !== undefined && !score) {
+          return { error: 'fitness-not-found' };
+        }
         const mileRun = parseMileRun(fitness.mileTime);
         const parseScore = (value) => (
           value === '' || value === null || value === undefined ? null : Number(value)
@@ -301,14 +483,26 @@ router.put('/:cadetID', async (req, res) => {
           sit_ups: parseScore(fitness.sitUps),
           push_ups: parseScore(fitness.pushUps),
           mile_run: mileRun,
-          assessment_date: currentDate(),
+          assessment_date: fitness.assessmentDate || currentDate(),
         };
 
-        if (score) {
+        const scoreIsUnchanged = score &&
+          score.assessment_date === values.assessment_date &&
+          (score.sit_ups ?? null) === values.sit_ups &&
+          (score.push_ups ?? null) === values.push_ups &&
+          (score.mile_run === null || score.mile_run === undefined
+            ? null
+            : Number(score.mile_run)) === values.mile_run;
+
+        if (fitness.fitnessScoreID !== undefined) {
           await score.update(values, { transaction });
-        } else {
+        } else if (!scoreIsUnchanged) {
           await db.fitnessscore.create({ cadetID, ...values }, { transaction });
         }
+      }
+
+      if (currentRank !== undefined) {
+        await cadet.update({ rank: currentRank.trim() }, { transaction });
       }
 
       if (events !== undefined) {
@@ -336,7 +530,7 @@ router.put('/:cadetID', async (req, res) => {
             cadetID,
             eventID: event.eventID,
             hours: Number(item.hours),
-            service_date: existingHours.find((record) =>
+            service_date: item.date || existingHours.find((record) =>
               record.event.event_name === item.event.trim() &&
               Number(record.hours) === Number(item.hours)
             )?.service_date || currentDate(),
@@ -381,7 +575,13 @@ router.put('/:cadetID', async (req, res) => {
           })), { transaction });
         }
       }
+
+      return null;
     });
+
+    if (outcome?.error === 'fitness-not-found') {
+      return res.status(404).json({ error: 'Fitness assessment not found' });
+    }
 
     return res.json(await loadCadetRecords(cadetID));
   } catch (err) {

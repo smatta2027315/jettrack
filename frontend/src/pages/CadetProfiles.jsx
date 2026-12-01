@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
-import { cadetRanks } from "../cadetOptions";
+import { cadetPositions, cadetRanks } from "../cadetOptions";
 import AppSidebar from "../components/AppSidebar";
 import PageHeader from "../components/PageHeader";
 import PageNotice from "../components/PageNotice";
 import "./CadetProfiles.css";
 
-const cadetPositions = ["Cadet", "Cadet Leader"];
 const cadetFlights = ["Alpha", "Bravo", "Charlie"];
 const cadetGrades = [8, 9, 10, 11, 12];
 
@@ -180,7 +179,7 @@ export default function CadetProfiles() {
       if (isAdding) {
         setCadets((prev) => [...prev, savedCadet]);
         setSelectedID(savedCadet.cadetID);
-        if (savedCadet.position === "Cadet Leader") {
+        if (savedCadet.position !== "Cadet") {
           setSaveMessage("Cadet Leader dashboard access will be available after the user refreshes or signs in again.");
         }
         setAvailableUsers((prev) => prev.filter((availableUser) => (
@@ -188,9 +187,15 @@ export default function CadetProfiles() {
         )));
       } else {
         if (savedCadet.position !== selectedCadet?.position) {
-          setSaveMessage(savedCadet.position === "Cadet Leader"
-            ? "Cadet Leader dashboard access will be available after the user refreshes or signs in again."
-            : "Cadet dashboard access will be available after the user refreshes or signs in again.");
+          const wasCadet = selectedCadet?.position === "Cadet";
+          const isCadet = savedCadet.position === "Cadet";
+          if (wasCadet !== isCadet) {
+            setSaveMessage(isCadet
+              ? "Cadet dashboard access will be available after the user refreshes or signs in again."
+              : "Cadet Leader dashboard access will be available after the user refreshes or signs in again.");
+          } else {
+            setSaveMessage("Cadet leadership position updated.");
+          }
         }
         setCadets((prev) =>
           prev.map((cadet) => cadet.cadetID === selectedID ? savedCadet : cadet)
@@ -234,11 +239,17 @@ export default function CadetProfiles() {
       {/* MAIN CONTENT */}
       <main className="profile-main">
 
-        <PageHeader title="CADET PROFILE & TRACKING" />
+        <PageHeader
+          title="CADET PROFILE & TRACKING"
+          image="/images/cadet-profile.png"
+          imageClassName="page-header-image-lowered"
+        />
 
         {/* PROFILE AVATAR */}
         <section className="profile-avatar-section">
-          <div className="profile-avatar">👤</div>
+          <div className="profile-avatar">
+            <img src="/images/cadet-avatar.png" alt="Cadet profile" />
+          </div>
 
           {canSelectCadet && mode !== "add" && (
             <select
@@ -373,6 +384,9 @@ export default function CadetProfiles() {
                     ) : field.name === "position" ? (
                       <select name="position" value={formData.position} onChange={handleChange} required>
                         <option value="">Select position</option>
+                        {formData.position === "Cadet Leader" && (
+                          <option value="Cadet Leader">Cadet Leader (legacy)</option>
+                        )}
                         {cadetPositions.map((position) => (
                           <option key={position} value={position}>{position}</option>
                         ))}

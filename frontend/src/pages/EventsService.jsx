@@ -12,6 +12,13 @@ const emptyEvent = {
   description: "",
 };
 
+function sortEvents(eventList) {
+  return [...eventList].sort((left, right) => (
+    String(right.event_date).localeCompare(String(left.event_date)) ||
+    left.event_name.localeCompare(right.event_name)
+  ));
+}
+
 export default function EventsService() {
   const { user } = useAuth();
   const isInstructor = user?.role === "Instructor";
@@ -21,16 +28,23 @@ export default function EventsService() {
   const [cadets, setCadets] = useState([]);
   const [selectedCadetIDs, setSelectedCadetIDs] = useState([]);
   const [events, setEvents] = useState([]);
+  const [selectedEventID, setSelectedEventID] = useState("");
   const [records, setRecords] = useState([]);
   const [eventID, setEventID] = useState("");
   const [hours, setHours] = useState("");
   const [serviceDate, setServiceDate] = useState(new Date().toISOString().slice(0, 10));
+  const [editingServiceID, setEditingServiceID] = useState(null);
+  const [serviceDraft, setServiceDraft] = useState(null);
   const [eventForm, setEventForm] = useState(emptyEvent);
+  const [eventEditForm, setEventEditForm] = useState(emptyEvent);
   const [showEventForm, setShowEventForm] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [savingEvent, setSavingEvent] = useState(false);
+  const [savingEventChanges, setSavingEventChanges] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
+  const [savingServiceChanges, setSavingServiceChanges] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
@@ -41,10 +55,8 @@ export default function EventsService() {
       try {
         const requests = [
           fetch("/api/cadets", { credentials: "include" }),
+          fetch("/api/records/events", { credentials: "include" }),
         ];
-        if (canAwardHours) {
-          requests.push(fetch("/api/records/events", { credentials: "include" }));
-        }
         const responses = await Promise.all(requests);
         const results = await Promise.all(responses.map((response) =>
           response.json().catch(() => ({}))
@@ -54,15 +66,16 @@ export default function EventsService() {
           const failedIndex = responses.indexOf(failedResponse);
           throw new Error(results[failedIndex].error || `Unable to load events data (${failedResponse.status})`);
         }
-        if (!Array.isArray(results[0]) || (canAwardHours && !Array.isArray(results[1]))) {
+        if (!Array.isArray(results[0]) || !Array.isArray(results[1])) {
           throw new Error("The server returned invalid events data.");
         }
 
         if (active) {
           setCadets(results[0]);
           setSelectedCadetIDs(results[0].length > 0 ? [results[0][0].cadetID] : []);
+          setEvents(results[1]);
+          setSelectedEventID(results[1][0] ? String(results[1][0].eventID) : "");
           if (canAwardHours) {
-            setEvents(results[1]);
             setEventID(results[1][0] ? String(results[1][0].eventID) : "");
           }
         }
@@ -120,6 +133,7 @@ export default function EventsService() {
   }, [selectedIDsKey]);
 
   const selectedCadet = cadets.find((cadet) => cadet.cadetID === selectedCadetIDs[0]);
+  const selectedEvent = events.find((event) => String(event.eventID) === selectedEventID);
   const hasServiceHistory = records.some((record) => record.events.length > 0);
 
   async function handleCreateEvent(e) {
@@ -140,8 +154,9 @@ export default function EventsService() {
         throw new Error(result.error || `Unable to create event (${response.status})`);
       }
 
-      setEvents((previous) => [result, ...previous]);
+      setEvents((previous) => sortEvents([result, ...previous]));
       setEventID(String(result.eventID));
+      setSelectedEventID(String(result.eventID));
       setEventForm(emptyEvent);
       setShowEventForm(false);
       setMessage("Event created. You can now award service hours for it.");
@@ -150,6 +165,56 @@ export default function EventsService() {
     } finally {
       setSavingEvent(false);
     }
+  }
+
+  function startEditingEvent(event) {
+    setSelectedEventID(String(event.eventID));
+    setEventEditForm({
+      event_name: event.event_name,
+      event_date: String(event.event_date).slice(0, 10),
+      location: event.location,
+      description: event.description,
+    });
+    setEditingEvent(true);
+    setError("");
+    setMessage("");
+  }
+
+  async function handleUpdateEvent(e) {
+    e.preventDefault();
+    if (!selectedEvent) return;
+
+    setSavingEventChanges(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(`/api/records/events/${selectedEvent.eventID}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(eventEditForm),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Unable to update event (${response.status})`);
+      }
+
+      setEvents((previous) => sortEvents(previous.map((event) => (
+        event.eventID === result.eventID ? result : event
+      ))));
+      setEditingEvent(false);
+      setMessage("Event details updated.");
+    } catch (err) {
+      setError(err.message || "Unable to update event.");
+    } finally {
+      setSavingEventChanges(false);
+    }
+  }
+
+  function cancelEventEdit() {
+    setEditingEvent(false);
+    setEventEditForm(emptyEvent);
   }
 
   async function handleAwardHours(e) {
@@ -196,6 +261,78 @@ export default function EventsService() {
     }
   }
 
+  function startEditingService(record) {
+    setEditingServiceID(record.servicehoursID);
+    setServiceDraft({
+      eventID: String(record.eventID),
+      hours: String(record.hours),
+      service_date: String(record.date).slice(0, 10),
+    });
+    setError("");
+    setMessage("");
+  }
+
+  async function saveServiceChanges(record) {
+    setSavingServiceChanges(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const response = await fetch(`/api/records/service-hours/${record.servicehoursID}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          eventID: Number(serviceDraft.eventID),
+          hours: Number(serviceDraft.hours),
+          service_date: serviceDraft.service_date,
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Unable to update service hours (${response.status})`);
+      }
+
+      setRecords((previous) => previous.map((entry) => (
+        entry.cadetID === result.cadetID ? { ...entry, events: result.events } : entry
+      )));
+      setEditingServiceID(null);
+      setServiceDraft(null);
+      setMessage("Service hour history updated.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to update service hours.");
+    } finally {
+      setSavingServiceChanges(false);
+    }
+  }
+
+  async function deleteServiceRecord(record) {
+    if (!window.confirm("Delete this service hour record from history?")) return;
+
+    setSavingServiceChanges(true);
+    setError("");
+    setMessage("");
+    try {
+      const response = await fetch(`/api/records/service-hours/${record.servicehoursID}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(result.error || `Unable to delete service hours (${response.status})`);
+      }
+
+      setRecords((previous) => previous.map((entry) => (
+        entry.cadetID === result.cadetID ? { ...entry, events: result.events } : entry
+      )));
+      setMessage("Service hour record removed from history.");
+    } catch (requestError) {
+      setError(requestError.message || "Unable to delete service hours.");
+    } finally {
+      setSavingServiceChanges(false);
+    }
+  }
+
   if (!canView) {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view service hours." />;
   }
@@ -205,7 +342,10 @@ export default function EventsService() {
       <AppSidebar />
 
       <main className="events-main">
-        <PageHeader title="EVENTS & SERVICE HOURS" />
+        <PageHeader
+          title="EVENTS & SERVICE HOURS"
+          image="/images/events-service.png"
+        />
 
         {error && <p className="events-message error" role="alert">{error}</p>}
         {message && <p className="events-message" role="status">{message}</p>}
@@ -226,7 +366,10 @@ export default function EventsService() {
                     multiple
                     required
                     value={selectedCadetIDs.map(String)}
+                    disabled={editingServiceID !== null}
                     onChange={(e) => {
+                      setEditingServiceID(null);
+                      setServiceDraft(null);
                       setSelectedCadetIDs(Array.from(
                         e.target.selectedOptions,
                         (option) => Number(option.value)
@@ -288,7 +431,7 @@ export default function EventsService() {
                   <button
                     className="events-primary-button"
                     type="submit"
-                    disabled={savingHours || selectedCadetIDs.length === 0 || !eventID}
+                    disabled={savingHours || editingServiceID !== null || selectedCadetIDs.length === 0 || !eventID}
                   >
                     {savingHours ? "Saving..." : "Award Hours"}
                   </button>
@@ -343,6 +486,112 @@ export default function EventsService() {
               </section>
             )}
 
+            <section className="events-panel unit-events-panel">
+              <h2>Unit Events</h2>
+              {events.length === 0 ? (
+                <p>No unit events have been added yet.</p>
+              ) : (
+                <div className="unit-events-layout">
+                  <div className="unit-event-list" role="group" aria-label="Unit events">
+                    {events.map((event) => (
+                      <button
+                        className={`unit-event-item${selectedEventID === String(event.eventID) ? " selected" : ""}`}
+                        key={event.eventID}
+                        type="button"
+                        aria-pressed={selectedEventID === String(event.eventID)}
+                        onClick={() => {
+                          setSelectedEventID(String(event.eventID));
+                          setEditingEvent(false);
+                        }}
+                      >
+                        <span>{event.event_name}</span>
+                        <time dateTime={String(event.event_date).slice(0, 10)}>
+                          {String(event.event_date).slice(0, 10)}
+                        </time>
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedEvent && (
+                    <section className="unit-event-details" aria-live="polite">
+                      {editingEvent ? (
+                        <>
+                          <h3>Edit Event Details</h3>
+                          <form className="event-edit-form" onSubmit={handleUpdateEvent}>
+                            <label htmlFor="edit-event-name">Event name</label>
+                            <input
+                              id="edit-event-name"
+                              required
+                              maxLength={50}
+                              value={eventEditForm.event_name}
+                              onChange={(e) => setEventEditForm({ ...eventEditForm, event_name: e.target.value })}
+                            />
+                            <label htmlFor="edit-event-date">Event date</label>
+                            <input
+                              id="edit-event-date"
+                              type="date"
+                              required
+                              value={eventEditForm.event_date}
+                              onChange={(e) => setEventEditForm({ ...eventEditForm, event_date: e.target.value })}
+                            />
+                            <label htmlFor="edit-event-location">Location</label>
+                            <input
+                              id="edit-event-location"
+                              required
+                              maxLength={100}
+                              value={eventEditForm.location}
+                              onChange={(e) => setEventEditForm({ ...eventEditForm, location: e.target.value })}
+                            />
+                            <label htmlFor="edit-event-description">Description</label>
+                            <textarea
+                              id="edit-event-description"
+                              required
+                              maxLength={500}
+                              value={eventEditForm.description}
+                              onChange={(e) => setEventEditForm({ ...eventEditForm, description: e.target.value })}
+                            />
+                            <div className="event-edit-actions">
+                              <button className="events-primary-button" type="submit" disabled={savingEventChanges}>
+                                {savingEventChanges ? "Saving..." : "Save Changes"}
+                              </button>
+                              <button type="button" onClick={cancelEventEdit} disabled={savingEventChanges}>
+                                Cancel
+                              </button>
+                            </div>
+                          </form>
+                        </>
+                      ) : (
+                        <>
+                          <div className="unit-event-details-heading">
+                            <h3>{selectedEvent.event_name}</h3>
+                            {isInstructor && (
+                              <button type="button" onClick={() => startEditingEvent(selectedEvent)}>
+                                Edit Details
+                              </button>
+                            )}
+                          </div>
+                          <dl>
+                            <div>
+                              <dt>Date</dt>
+                              <dd>{String(selectedEvent.event_date).slice(0, 10)}</dd>
+                            </div>
+                            <div>
+                              <dt>Location</dt>
+                              <dd>{selectedEvent.location}</dd>
+                            </div>
+                            <div>
+                              <dt>Description</dt>
+                              <dd>{selectedEvent.description}</dd>
+                            </div>
+                          </dl>
+                        </>
+                      )}
+                    </section>
+                  )}
+                </div>
+              )}
+            </section>
+
             <section className="events-panel service-history-panel">
               <h2>Service Hour History</h2>
               {loadingRecords ? (
@@ -358,6 +607,7 @@ export default function EventsService() {
                         <th scope="col">Event</th>
                         <th scope="col">Hours</th>
                         <th scope="col">Date</th>
+                        {canAwardHours && <th scope="col">Actions</th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -368,9 +618,91 @@ export default function EventsService() {
                             {canAwardHours && (
                               <td>{cadet ? `${cadet.last_name}, ${cadet.first_name}` : "Cadet"}</td>
                             )}
-                            <td>{serviceRecord.event}</td>
-                            <td>{serviceRecord.hours}</td>
-                            <td>{serviceRecord.date}</td>
+                            <td>
+                              {editingServiceID === serviceRecord.servicehoursID ? (
+                                <select
+                                  aria-label="Service event"
+                                  value={serviceDraft.eventID}
+                                  onChange={(e) => setServiceDraft((previous) => ({
+                                    ...previous, eventID: e.target.value,
+                                  }))}
+                                >
+                                  {events.map((event) => (
+                                    <option key={event.eventID} value={event.eventID}>
+                                      {event.event_name}
+                                    </option>
+                                  ))}
+                                </select>
+                              ) : serviceRecord.event}
+                            </td>
+                            <td>
+                              {editingServiceID === serviceRecord.servicehoursID ? (
+                                <input
+                                  aria-label="Service hours"
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  value={serviceDraft.hours}
+                                  onChange={(e) => setServiceDraft((previous) => ({
+                                    ...previous, hours: e.target.value,
+                                  }))}
+                                />
+                              ) : serviceRecord.hours}
+                            </td>
+                            <td>
+                              {editingServiceID === serviceRecord.servicehoursID ? (
+                                <input
+                                  aria-label="Service date"
+                                  type="date"
+                                  value={serviceDraft.service_date}
+                                  onChange={(e) => setServiceDraft((previous) => ({
+                                    ...previous, service_date: e.target.value,
+                                  }))}
+                                />
+                              ) : serviceRecord.date}
+                            </td>
+                            {canAwardHours && (
+                              <td className="service-history-actions">
+                                {editingServiceID === serviceRecord.servicehoursID ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => saveServiceChanges(serviceRecord)}
+                                      disabled={savingServiceChanges}
+                                    >
+                                      Save
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setEditingServiceID(null);
+                                        setServiceDraft(null);
+                                      }}
+                                      disabled={savingServiceChanges}
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <>
+                                    <button
+                                      type="button"
+                                      onClick={() => startEditingService(serviceRecord)}
+                                      disabled={savingServiceChanges || editingServiceID !== null}
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => deleteServiceRecord(serviceRecord)}
+                                      disabled={savingServiceChanges || editingServiceID !== null}
+                                    >
+                                      Delete
+                                    </button>
+                                  </>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         ));
                       })}

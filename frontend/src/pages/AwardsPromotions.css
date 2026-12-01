@@ -337,6 +337,37 @@
   font-size: 11px;
 }
 
+.awards-record-date {
+  display: block;
+  margin-top: 3px;
+  color: #51416f;
+  font-size: 11px;
+}
+
+.awards-history-edit-fields {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.awards-history-edit-fields input,
+.awards-history-edit-fields textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid #bd842c;
+  border-radius: 6px;
+  background: #fff1d6;
+  color: #241a58;
+  font: inherit;
+}
+
+.awards-history-edit-fields textarea {
+  min-height: 55px;
+}
+
 /* PROMOTION PANEL */
 
 .promotion-panel {

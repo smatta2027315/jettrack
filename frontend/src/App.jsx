@@ -16,6 +16,7 @@ import CadetRecords from './pages/CadetRecords';
 import EventsService from './pages/EventsService';
 import AwardsPromotions from './pages/AwardsPromotions';
 import FitnessManagement from './pages/FitnessManagement';
+import CadetReport from './pages/CadetReport';
 import Users from './pages/Users';
 import PageNotice from './components/PageNotice';
 
@@ -81,6 +82,7 @@ function App() {
 
           {/* Fitness Management */}
           <Route path="/fitness-management" element={<FitnessManagement />} />
+          <Route path="/cadet-report" element={<CadetReport />} />
           <Route
             path="/users"
             element={

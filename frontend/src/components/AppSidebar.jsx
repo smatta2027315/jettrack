@@ -9,6 +9,7 @@ const navigationItems = [
   { label: "Events and Service Hours", to: "/events-service", icon: "events" },
   { label: "Awards and Promotions", to: "/awards-promotions", icon: "awards" },
   { label: "Fitness Management", to: "/fitness-management", icon: "fitness" },
+  { label: "Generate Report", to: "/cadet-report", icon: "report" },
 ];
 
 function SidebarIcon({ name }) {
@@ -19,6 +20,7 @@ function SidebarIcon({ name }) {
     events: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h6" /></>,
     awards: <><path d="m12 3 2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.8 2.6.9-5.5-4-3.9 5.5-.8z" /><path d="m8 17-1 4 5-2 5 2-1-4" /></>,
     fitness: <><path d="M4 10v4M7 7v10M17 7v10M20 10v4M7 12h10" /></>,
+    report: <><path d="M6 3h9l4 4v14H6z" /><path d="M14 3v5h5M9 12h7M9 16h7" /></>,
     users: <><circle cx="9" cy="8" r="3" /><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5" /></>,
     logout: <><path d="M10 17l5-5-5-5M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></>,
   };

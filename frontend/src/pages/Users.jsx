@@ -3,6 +3,8 @@ import AppSidebar from '../components/AppSidebar';
 import PageHeader from '../components/PageHeader';
 import './Users.css';
 
+const SUPER_INSTRUCTOR_EMAIL = 'matta@gmail.com';
+
 export default function Users() {
   const [users, setUsers] = useState([]);
   const [roleDrafts, setRoleDrafts] = useState({});
@@ -106,6 +108,7 @@ export default function Users() {
                     {users.map((user) => {
                       const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
                       const selectedRole = roleDrafts[user.userID] ?? user.role ?? '';
+                      const roleLocked = user.email?.trim().toLowerCase() === SUPER_INSTRUCTOR_EMAIL;
 
                       return (
                         <tr key={user.userID ?? user.userid ?? user.email}>
@@ -114,31 +117,35 @@ export default function Users() {
                           <td>{user.role || 'Unassigned'}</td>
                           <td>{user.accountStatus || '—'}</td>
                           <td>
-                            <div className="user-role-actions">
-                              <select
-                                aria-label={`Role for ${name}`}
-                                value={selectedRole}
-                                disabled={savingUserID !== null}
-                                onChange={(event) => setRoleDrafts((currentDrafts) => ({
-                                  ...currentDrafts,
-                                  [user.userID]: event.target.value,
-                                }))}
-                              >
-                                <option value="" disabled>Select role</option>
-                                {['Cadet', 'Cadet Leader', 'Instructor'].map((role) => (
-                                  <option key={role} value={role}>{role}</option>
-                                ))}
-                              </select>
-                              <button
-                                type="button"
-                                disabled={savingUserID !== null || !selectedRole || selectedRole === user.role}
-                                onClick={() => assignRole(user.userID, selectedRole)}
-                              >
-                                {savingUserID === user.userID
-                                  ? 'Saving...'
-                                  : user.role ? 'Update' : 'Assign'}
-                              </button>
-                            </div>
+                            {roleLocked ? (
+                              <span className="user-role-locked">Super Instructor - role locked</span>
+                            ) : (
+                              <div className="user-role-actions">
+                                <select
+                                  aria-label={`Role for ${name}`}
+                                  value={selectedRole}
+                                  disabled={savingUserID !== null}
+                                  onChange={(event) => setRoleDrafts((currentDrafts) => ({
+                                    ...currentDrafts,
+                                    [user.userID]: event.target.value,
+                                  }))}
+                                >
+                                  <option value="" disabled>Select role</option>
+                                  {['Cadet', 'Cadet Leader', 'Instructor'].map((role) => (
+                                    <option key={role} value={role}>{role}</option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  disabled={savingUserID !== null || !selectedRole || selectedRole === user.role}
+                                  onClick={() => assignRole(user.userID, selectedRole)}
+                                >
+                                  {savingUserID === user.userID
+                                    ? 'Saving...'
+                                    : user.role ? 'Update' : 'Assign'}
+                                </button>
+                              </div>
+                            )}
                           </td>
                         </tr>
                       );
