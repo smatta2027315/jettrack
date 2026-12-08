@@ -1,10 +1,11 @@
+// Purpose: Create a post associated with the authenticated user.
 const express = require('express');
 const router = express.Router();
 const { randomUUID } = require('crypto');
 const db = require('../../models'); // adjust path if needed
 const auth = require('../../middleware/auth');
 
-// POST /posts - Create a new post (database) - protected
+// POST /posts - Create a new post (database) - protected.
 router.post('/posts', auth, async (req, res) => {
   try {
     const { content } = req.body || {};

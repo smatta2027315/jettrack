@@ -1,3 +1,4 @@
+// Purpose: Share the authenticated user and account actions across the React application.
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext(null);
@@ -6,6 +7,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // Restore the existing session when the app starts so refreshed pages retain sign-in state.
   useEffect(() => {
     const fetchMe = async () => {
       try {
@@ -25,6 +27,7 @@ export function AuthProvider({ children }) {
     fetchMe();
   }, []);
 
+  // Authenticate with the API and store the returned user for route and page access checks.
   const login = async (email, password) => {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
@@ -41,6 +44,7 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  // Create a new account; role approval is handled later by an instructor.
   const register = async (payload) => {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
@@ -56,6 +60,7 @@ export function AuthProvider({ children }) {
     return data;
   };
 
+  // Clear the server session and remove the current user from client state.
   const logout = async () => {
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
@@ -73,6 +78,7 @@ export function AuthProvider({ children }) {
 }
 
 export function useAuth() {
+  // Expose the shared authentication context to pages and components.
   return useContext(AuthContext);
 }
 

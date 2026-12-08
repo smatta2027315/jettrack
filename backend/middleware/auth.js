@@ -1,9 +1,11 @@
+// Purpose: Authenticate bearer-token or cookie requests and attach the current database user.
 const jwt = require('jsonwebtoken');
 const db = require('../models');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 
 function getTokenFromHeaderOrCookie(req) {
+  // Prefer an Authorization bearer token, then fall back to the session cookie.
   const auth = req.headers.authorization;
   if (auth) {
     const parts = auth.split(' ');
@@ -21,6 +23,7 @@ function getTokenFromHeaderOrCookie(req) {
 }
 
 module.exports = async function (req, res, next) {
+  // Verify the token, reload the account, and reject requests without a valid user.
   const token = getTokenFromHeaderOrCookie(req);
   if (!token) return res.status(401).json({ error: 'No token provided' });
 

@@ -1,5 +1,5 @@
 
-
+/* Purpose: Arrange the cadet profile page, identity selector, editable profile table, and actions. */
 /* =================================
    MAIN PAGE
 ================================= */
@@ -92,6 +92,7 @@
 ================================= */
 
 .profile-avatar-section {
+  /* Position the cadet identity and selection controls beside profile details. */
   position: absolute;
 
   left: 2%;
@@ -124,6 +125,14 @@
   object-fit: cover;
 }
 
+.profile-avatar-section h3 {
+  color: white;
+  font-size: 14px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .profile-avatar-section select {
   width: 115px;
   max-width: 100%;
@@ -146,6 +155,7 @@
 ================================= */
 
 .profile-table {
+  /* Present each profile field as a labeled row with values or form controls. */
   position: absolute;
 
   left: 27%;
@@ -245,6 +255,7 @@
 ================================= */
 
 .profile-actions {
+  /* Stack profile actions in the space beside the profile table. */
   position: absolute;
 
   top: 30%;
@@ -324,6 +335,7 @@
 ================================= */
 
 @media (max-width: 750px) {
+  /* Return the identity, details, and actions to a vertical flow on small screens. */
 
   .profile-main {
     overflow-y: auto;

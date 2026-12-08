@@ -1,8 +1,9 @@
+// Purpose: Return stored posts with their associated author information.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models'); // adjust path if needed
 
-// GET /posts - Return posts from database (newest first)
+// GET /posts - Return posts from database (newest first).
 router.get('/posts', async (req, res) => {
   try {
     const users = await db.users.findAll({

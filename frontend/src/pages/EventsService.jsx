@@ -1,3 +1,4 @@
+// Purpose: Manage unit events, award service hours, and review or maintain service-hour history.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import AppSidebar from "../components/AppSidebar";
@@ -12,6 +13,7 @@ const emptyEvent = {
   description: "",
 };
 
+// Sort newest events first and use their names to make equal-date ordering predictable.
 function sortEvents(eventList) {
   return [...eventList].sort((left, right) => (
     String(right.event_date).localeCompare(String(left.event_date)) ||
@@ -20,6 +22,7 @@ function sortEvents(eventList) {
 }
 
 export default function EventsService() {
+  // Track role permissions, selected cadets/events, forms, and API request feedback.
   const { user } = useAuth();
   const isInstructor = user?.role === "Instructor";
   const canAwardHours = isInstructor || user?.role === "Cadet Leader";
@@ -48,6 +51,7 @@ export default function EventsService() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // Load the unit's cadets and events when the page is opened.
   useEffect(() => {
     let active = true;
 
@@ -94,6 +98,7 @@ export default function EventsService() {
     };
   }, [canAwardHours, canView]);
 
+  // Use a stable key to reload record history when the selected cadet set changes.
   const selectedIDsKey = selectedCadetIDs.join(",");
   useEffect(() => {
     if (!selectedIDsKey) {
@@ -136,6 +141,7 @@ export default function EventsService() {
   const selectedEvent = events.find((event) => String(event.eventID) === selectedEventID);
   const hasServiceHistory = records.some((record) => record.events.length > 0);
 
+  // Create a unit event and select it for future service-hour entries.
   async function handleCreateEvent(e) {
     e.preventDefault();
     setSavingEvent(true);
@@ -167,6 +173,7 @@ export default function EventsService() {
     }
   }
 
+  // Copy the chosen event into the edit form.
   function startEditingEvent(event) {
     setSelectedEventID(String(event.eventID));
     setEventEditForm({
@@ -180,6 +187,7 @@ export default function EventsService() {
     setMessage("");
   }
 
+  // Save the selected event's revised details and refresh its list entry.
   async function handleUpdateEvent(e) {
     e.preventDefault();
     if (!selectedEvent) return;
@@ -212,11 +220,13 @@ export default function EventsService() {
     }
   }
 
+  // Discard event-detail edits and leave event edit mode.
   function cancelEventEdit() {
     setEditingEvent(false);
     setEventEditForm(emptyEvent);
   }
 
+  // Record service hours for the selected cadets and reload their histories.
   async function handleAwardHours(e) {
     e.preventDefault();
     setSavingHours(true);
@@ -261,6 +271,7 @@ export default function EventsService() {
     }
   }
 
+  // Copy a service-hour entry into the inline editor.
   function startEditingService(record) {
     setEditingServiceID(record.servicehoursID);
     setServiceDraft({
@@ -272,6 +283,7 @@ export default function EventsService() {
     setMessage("");
   }
 
+  // Update one service-hour entry and replace its cadet's displayed history.
   async function saveServiceChanges(record) {
     setSavingServiceChanges(true);
     setError("");
@@ -306,6 +318,7 @@ export default function EventsService() {
     }
   }
 
+  // Confirm and delete one service-hour entry, then refresh its cadet's history.
   async function deleteServiceRecord(record) {
     if (!window.confirm("Delete this service hour record from history?")) return;
 
@@ -337,6 +350,7 @@ export default function EventsService() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view service hours." />;
   }
 
+  // Render the service-hour form, instructor event tools, unit event list, and history.
   return (
     <div className="events-service-page">
       <AppSidebar />
@@ -354,6 +368,7 @@ export default function EventsService() {
           <p>Loading events and cadets...</p>
         ) : (
           <>
+            {/* Let staff award hours, while cadets see their own service-hour identity. */}
             <section className="events-panel">
               <h2>Award Service Hours</h2>
               {canAwardHours ? (
@@ -443,6 +458,7 @@ export default function EventsService() {
               )}
             </section>
 
+            {/* Event creation is instructor-only and appears only when requested. */}
             {isInstructor && showEventForm && (
               <section className="events-panel">
                 <h2>Create Event</h2>
@@ -486,7 +502,9 @@ export default function EventsService() {
               </section>
             )}
 
+            {/* Browse unit events and show detail or edit controls for the selected event. */}
             <section className="events-panel unit-events-panel">
+              {/* Browse all unit events and inspect or edit details for the selected event. */}
               <h2>Unit Events</h2>
               {events.length === 0 ? (
                 <p>No unit events have been added yet.</p>

@@ -1,3 +1,4 @@
+// Purpose: Map unit event details to the event table.
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('event', {

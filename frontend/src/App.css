@@ -1,3 +1,5 @@
+/* Purpose: Define shared base styles and the responsive layouts for public, cadet, and leader dashboards. */
+/* Reset browser defaults so page components share consistent spacing and box sizing. */
 * {
   margin: 0;
   padding: 0;
@@ -629,6 +631,7 @@ body:has(.leader-home) {
   grid-column: auto;
 
   height: auto;
+  aspect-ratio: 4 / 3;
   min-height: 0;
   padding: 0;
   background-color: transparent;
@@ -638,9 +641,12 @@ body:has(.leader-home) {
 
 /* Cadet Dashboard Images */
 .cadet-grid .leader-card-image {
+  position: static;
+  inset: auto;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Hover Effect */

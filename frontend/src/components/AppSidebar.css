@@ -1,3 +1,5 @@
+/* Purpose: Style the shared vertical navigation, including its compact mobile layout. */
+/* Keep navigation actions aligned in a fixed-width column beside page content. */
 .app-sidebar {
   position: sticky;
   top: 0;
@@ -41,6 +43,7 @@
 }
 
 .app-sidebar-link {
+  /* Make every navigation item a consistent, keyboard-focusable icon button. */
   display: grid;
   flex: 0 0 42px;
   width: 42px;
@@ -83,6 +86,7 @@
 }
 
 @media (max-width: 700px) {
+  /* Reduce sidebar spacing and controls on narrow screens. */
   .app-sidebar {
     flex-basis: 58px;
     width: 58px;

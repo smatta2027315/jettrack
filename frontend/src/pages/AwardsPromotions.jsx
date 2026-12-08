@@ -1,3 +1,4 @@
+// Purpose: View and maintain cadet promotion history, current rank, and awards.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import { cadetRanks } from "../cadetOptions";
@@ -33,6 +34,7 @@ const ribbonOptions = [
 ];
 
 export default function AwardsPromotions() {
+  // Track role permissions, selected cadet, persisted records, and editable drafts.
   const { user } = useAuth();
   const canEdit = ["Instructor", "Cadet Leader"].includes(user?.role);
   const canView = canEdit || user?.role === "Cadet";
@@ -56,6 +58,7 @@ export default function AwardsPromotions() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // Load available cadets and select an initial profile.
   useEffect(() => {
     let active = true;
 
@@ -88,6 +91,7 @@ export default function AwardsPromotions() {
     };
   }, [canView]);
 
+  // Load promotions and awards whenever the selected cadet changes.
   useEffect(() => {
     if (!selectedID) {
       setRecords(null);
@@ -130,6 +134,7 @@ export default function AwardsPromotions() {
     setMessage("");
   }
 
+  // Reset form state and copy persisted award and promotion records into editable drafts.
   function beginEdit() {
     setDraftPromotions(records.promotions.map(({ promotionID, rank, date }) => ({
       promotionID,
@@ -154,6 +159,7 @@ export default function AwardsPromotions() {
     setMessage("");
   }
 
+  // Add a validated promotion to the draft history and update the draft current rank.
   function addPromotion() {
     if (!selectedRank) {
       setError("Select a promotion rank first.");
@@ -173,6 +179,7 @@ export default function AwardsPromotions() {
     setError("");
   }
 
+  // Add a validated standard or custom award to the draft history.
   function addAward() {
     const name = selectedRibbon === CUSTOM_AWARD
       ? customAwardName.trim()
@@ -200,6 +207,7 @@ export default function AwardsPromotions() {
     setError("");
   }
 
+  // Save all promotion and award changes together and update the selected cadet's rank.
   async function handleSave() {
     setSaving(true);
     setError("");
@@ -235,6 +243,7 @@ export default function AwardsPromotions() {
     }
   }
 
+  // Exit edit mode and clear any current error.
   function cancelEdit() {
     setEditing(false);
     setError("");
@@ -244,6 +253,7 @@ export default function AwardsPromotions() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view awards and promotions." />;
   }
 
+  // Render cadet selection, promotion history, award history, and editing controls.
   return (
     <div className="awards-page">
       <AppSidebar />
@@ -285,7 +295,9 @@ export default function AwardsPromotions() {
           <p>No cadet records available.</p>
         ) : (
           <>
+            {/* Present promotion and award history with editor controls when enabled. */}
             <section className="awards-content">
+              {/* Record and review cadet rank changes, including the resulting current rank. */}
               <div className="awards-panel promotion-panel">
                 <h2>Promotions</h2>
                 {editing && (
@@ -378,6 +390,7 @@ export default function AwardsPromotions() {
                 </div>
               </div>
 
+              {/* Add, edit, or remove awards while preserving their descriptions and dates. */}
               <div className="awards-panel award-panel">
                 <h2>Awards</h2>
                 {editing && (

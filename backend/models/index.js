@@ -1,3 +1,4 @@
+// Purpose: Configure the Sequelize connection and export initialized models with their associations.
 const fs = require('fs');
 const path = require('path');
 const { Sequelize, DataTypes } = require('sequelize');
@@ -13,13 +14,13 @@ const sequelize = new Sequelize(
   }
 );
 
-// Prefer using generated init-models which sets up associations
+// Prefer generated initialization because it wires model associations for related queries.
 let db = {};
 try {
   const initModels = require(path.join(__dirname, 'init-models'));
   db = initModels(sequelize);
 } catch (err) {
-  // fallback: load individual models
+  // Fallback: load each model module if generated model initialization is unavailable.
   fs.readdirSync(__dirname)
     .filter(file => file.endsWith('.js') && file !== 'index.js')
     .forEach(file => {

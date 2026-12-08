@@ -1,6 +1,8 @@
+-- Purpose: Create the JetTrack database and its account, profile, event, and cadet-history tables.
 create database jettrack;
 use jettrack;
 
+-- Store login credentials, contact names, role assignments, and account approval state.
 CREATE TABLE `user` (
   `userID` int NOT NULL AUTO_INCREMENT,
   `email` varchar(256) NOT NULL,
@@ -14,7 +16,7 @@ CREATE TABLE `user` (
   PRIMARY KEY (`userID`)
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-
+-- Connect each cadet profile to its user account and store rank, flight, grade, and position.
 CREATE TABLE `cadet` (
   `cadetID` int NOT NULL AUTO_INCREMENT,
   `userID` int NOT NULL,
@@ -27,6 +29,7 @@ CREATE TABLE `cadet` (
   CONSTRAINT `fk_userID` FOREIGN KEY (`userID`) REFERENCES `user` (`userID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Store shared events that can be referenced by cadet service-hour records.
 CREATE TABLE `event` (
   `eventID` int NOT NULL AUTO_INCREMENT,
   `event_name` varchar(50) NOT NULL,
@@ -36,8 +39,7 @@ CREATE TABLE `event` (
   PRIMARY KEY (`eventID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
-
-
+-- Record how many service hours each cadet earned at a unit event.
 CREATE TABLE `servicehours` (
   `servicehoursID` int NOT NULL AUTO_INCREMENT,
   `cadetID` int NOT NULL,
@@ -51,6 +53,7 @@ CREATE TABLE `servicehours` (
   CONSTRAINT `fk_eventid` FOREIGN KEY (`eventID`) REFERENCES `event` (`eventID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Store awards granted to cadets, including award date and description.
 CREATE TABLE `award` (
   `awardID` int NOT NULL,
   `cadetID` int NOT NULL,
@@ -62,6 +65,7 @@ CREATE TABLE `award` (
   CONSTRAINT `fk_cadetID3` FOREIGN KEY (`cadetID`) REFERENCES `cadet` (`cadetID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Store dated fitness assessment results for each cadet.
 CREATE TABLE `fitnessscore` (
   `FitnessScoreID` int NOT NULL AUTO_INCREMENT,
   `cadetID` int NOT NULL,
@@ -74,6 +78,7 @@ CREATE TABLE `fitnessscore` (
   CONSTRAINT `fk_cadet` FOREIGN KEY (`cadetID`) REFERENCES `cadet` (`cadetID`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
+-- Store the rank and date associated with each cadet promotion.
 CREATE TABLE `promotion` (
   `promotionID` int NOT NULL AUTO_INCREMENT,
   `cadetID` int NOT NULL,

@@ -1,3 +1,4 @@
+// Purpose: Provide account registration, sign-in, session restoration, and sign-out endpoints.
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
@@ -10,6 +11,7 @@ const User = db.user;
 const JWT_SECRET = process.env.JWT_SECRET || 'change_this_secret';
 
 function setTokenCookie(res, token) {
+  // Store the signed session token in an HTTP-only cookie with environment-appropriate transport.
   const isProd = process.env.NODE_ENV === 'production';
   res.cookie('token', token, {
     httpOnly: true,
@@ -19,6 +21,7 @@ function setTokenCookie(res, token) {
   });
 }
 
+// Create a pending account after checking required fields and hashing its password.
 router.post('/register', async (req, res) => {
   try {
     const { email, password, first_name, last_name } = req.body;
@@ -66,6 +69,7 @@ router.post('/register', async (req, res) => {
 
 
 
+// Validate credentials, issue a signed token, and return the authenticated user's details.
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password required' });
@@ -81,7 +85,7 @@ router.post('/login', async (req, res) => {
   return res.json({ user: { userid: user.userID, email: user.email, first_name: user.first_name, last_name: user.last_name, role: user.role, accountStatus: user.accountStatus } });
 });
 
-// Return current user based on token cookie (auth middleware will populate req.user)
+// Return the signed-in account so the frontend can restore its authentication context.
 const auth = require('../../middleware/auth');
 router.get('/me', auth, async (req, res) => {
   const user = await User.findByPk(req.user.id, { attributes: ['userID','email','first_name','last_name','accountStatus','role'] });
@@ -89,6 +93,7 @@ router.get('/me', auth, async (req, res) => {
   return res.json({ user });
 });
 
+// Clear the session cookie to sign the current user out.
 router.post('/logout', (req, res) => {
   res.clearCookie('token');
   return res.json({ ok: true });

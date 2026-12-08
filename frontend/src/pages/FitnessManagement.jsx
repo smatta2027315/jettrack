@@ -1,3 +1,4 @@
+// Purpose: Display fitness results and let authorized staff maintain assessments and history.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import AppSidebar from "../components/AppSidebar";
@@ -9,6 +10,7 @@ const emptyFitness = { sitUps: "", pushUps: "", mileTime: "" };
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function FitnessManagement() {
+  // Track role permissions, selected profile, current assessment, history, and edit state.
   const { user } = useAuth();
   const canEdit = ["Instructor", "Cadet Leader"].includes(user?.role);
   const canView = canEdit || user?.role === "Cadet";
@@ -29,6 +31,7 @@ export default function FitnessManagement() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  // Load cadets visible to the user and select the first profile for staff workflows.
   useEffect(() => {
     let active = true;
 
@@ -61,6 +64,7 @@ export default function FitnessManagement() {
     };
   }, [canView]);
 
+  // Load current fitness data and assessment history for the selected cadet.
   useEffect(() => {
     if (!selectedID) {
       setFitness(emptyFitness);
@@ -111,6 +115,7 @@ export default function FitnessManagement() {
     setMessage("");
   }
 
+  // Save a new or updated fitness assessment and refresh the displayed history.
   async function handleSave() {
     setSaving(true);
     setError("");
@@ -142,6 +147,7 @@ export default function FitnessManagement() {
     }
   }
 
+  // Copy one history row into its inline editor.
   function startEditingScore(score) {
     setEditing(false);
     setEditingScoreID(score.FitnessScoreID);
@@ -155,6 +161,7 @@ export default function FitnessManagement() {
     setMessage("");
   }
 
+  // Persist changes to an existing assessment in the cadet's history.
   async function saveHistoryScore(scoreID) {
     setSavingHistory(true);
     setError("");
@@ -189,6 +196,7 @@ export default function FitnessManagement() {
     }
   }
 
+  // Confirm and remove one assessment from the cadet's history.
   async function deleteHistoryScore(scoreID) {
     if (!window.confirm("Delete this fitness assessment from history?")) return;
 
@@ -221,6 +229,7 @@ export default function FitnessManagement() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view fitness records." />;
   }
 
+  // Render the current assessment form and the table of historical scores.
   return (
     <div className="fitness-page">
       <AppSidebar />
@@ -257,6 +266,7 @@ export default function FitnessManagement() {
         {message && <p className="fitness-message" role="status">{message}</p>}
 
         <section className="fitness-content">
+          {/* Review current scores or enter a new fitness assessment for the selected cadet. */}
           {loadingCadets || loadingFitness ? (
             <p>Loading fitness scores...</p>
           ) : !selectedCadet ? (
@@ -337,7 +347,9 @@ export default function FitnessManagement() {
           )}
         </section>
 
+        {/* Keep prior assessments available for review and individual edits/deletions. */}
         <section className="fitness-history" aria-labelledby="fitness-history-title">
+          {/* Review and maintain dated historical assessments independently of the current form. */}
           <h2 id="fitness-history-title">FITNESS SCORE HISTORY</h2>
           {fitnessHistory.length === 0 ? (
             <p>No fitness assessments recorded.</p>

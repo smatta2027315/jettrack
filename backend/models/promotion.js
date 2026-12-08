@@ -1,3 +1,4 @@
+// Purpose: Map cadet rank changes and promotion dates to the promotion table.
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('promotion', {

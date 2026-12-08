@@ -1,3 +1,4 @@
+// Purpose: Map award names, descriptions, dates, and cadet ownership to the award table.
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('award', {

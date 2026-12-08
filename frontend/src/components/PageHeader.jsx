@@ -1,3 +1,4 @@
+// Purpose: Provide a consistent page title, home link, and optional image or accessory content.
 import { Link } from "react-router-dom";
 import "./PageHeader.css";
 

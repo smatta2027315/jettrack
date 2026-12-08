@@ -1,3 +1,4 @@
+// Purpose: Provide authorized APIs for cadet records, fitness assessments, events, and service hours.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
@@ -6,11 +7,13 @@ const auth = require('../../middleware/auth');
 const readableRoles = ['Instructor', 'Cadet Leader', 'Cadet'];
 const editableRoles = ['Instructor', 'Cadet Leader'];
 
+// Validate optional fitness counts as nonnegative whole numbers.
 function isIntegerScore(value) {
   return value === '' || value === null || value === undefined ||
     (Number.isInteger(Number(value)) && Number(value) >= 0);
 }
 
+// Convert a fitness mile time from MM:SS into the seconds stored by the database.
 function parseMileRun(value) {
   if (value === '' || value === null || value === undefined) return null;
   if (typeof value !== 'string') return NaN;
@@ -20,6 +23,7 @@ function parseMileRun(value) {
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
+// Convert stored seconds into the MM:SS format used by the frontend.
 function formatMileRun(value) {
   if (value === null || value === undefined || value === '') return '';
   const seconds = Number(value);
@@ -27,16 +31,19 @@ function formatMileRun(value) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+// Return the current date in the YYYY-MM-DD format expected by date-only fields.
 function currentDate() {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Reject dates that are malformed or do not represent a real calendar day.
 function isValidDate(value) {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
+// Fetch the profile's latest fitness data and full service, award, and promotion histories.
 async function loadCadetRecords(cadetID) {
   const [cadet, fitnessScores, serviceHours, awards, promotions] = await Promise.all([
     db.cadet.findByPk(cadetID, { attributes: ['rank'] }),
@@ -97,6 +104,7 @@ async function loadCadetRecords(cadetID) {
 
 router.use(auth);
 
+// List unit events for any authenticated role that may view records.
 router.get('/events', async (req, res) => {
   if (!readableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot view unit events' });
@@ -114,6 +122,7 @@ router.get('/events', async (req, res) => {
   }
 });
 
+// Event creation and editing are reserved for instructors.
 router.post('/events', async (req, res) => {
   if (req.user.role !== 'Instructor') {
     return res.status(403).json({ error: 'Forbidden: Only instructors can create events' });
@@ -180,6 +189,7 @@ router.put('/events/:eventID', async (req, res) => {
   }
 });
 
+// Award service hours to one or more cadets for a selected unit event.
 router.post('/service-hours', async (req, res) => {
   if (!['Instructor', 'Cadet Leader'].includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot award service hours' });
@@ -228,6 +238,7 @@ router.post('/service-hours', async (req, res) => {
   }
 });
 
+// Update a single service-hour entry and return the affected cadet's refreshed record.
 router.put('/service-hours/:serviceHoursID', async (req, res) => {
   if (!editableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can update service hours' });
@@ -265,6 +276,7 @@ router.put('/service-hours/:serviceHoursID', async (req, res) => {
   }
 });
 
+// Delete one service-hour entry and return the affected cadet's refreshed record.
 router.delete('/service-hours/:serviceHoursID', async (req, res) => {
   if (!editableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can delete service hours' });
@@ -288,6 +300,7 @@ router.delete('/service-hours/:serviceHoursID', async (req, res) => {
   }
 });
 
+// Load one cadet's complete record while preventing cadets from viewing another profile.
 router.get('/:cadetID', async (req, res) => {
   if (!readableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot view cadet records' });
@@ -311,6 +324,7 @@ router.get('/:cadetID', async (req, res) => {
   }
 });
 
+// Update one historical fitness assessment belonging to the requested cadet.
 router.put('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
   if (!editableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can update fitness history' });
@@ -354,6 +368,7 @@ router.put('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
   }
 });
 
+// Delete one historical fitness assessment belonging to the requested cadet.
 router.delete('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
   if (!editableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can delete fitness history' });
@@ -382,6 +397,7 @@ router.delete('/:cadetID/fitness/:fitnessScoreID', async (req, res) => {
   }
 });
 
+// Validate and transactionally save the editable record collections for one cadet.
 router.put('/:cadetID', async (req, res) => {
   if (!editableRoles.includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: Only instructors and cadet leaders can update records' });

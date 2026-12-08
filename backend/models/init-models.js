@@ -1,3 +1,4 @@
+// Purpose: Initialize Sequelize models and define the relationships between cadets and their records.
 var DataTypes = require("sequelize").DataTypes;
 var _award = require("./award");
 var _cadet = require("./cadet");
@@ -8,6 +9,7 @@ var _servicehours = require("./servicehours");
 var _user = require("./user");
 
 function initModels(sequelize) {
+  // Create each model from its table definition using the shared Sequelize connection.
   var award = _award(sequelize, DataTypes);
   var cadet = _cadet(sequelize, DataTypes);
   var event = _event(sequelize, DataTypes);
@@ -16,6 +18,7 @@ function initModels(sequelize) {
   var servicehours = _servicehours(sequelize, DataTypes);
   var user = _user(sequelize, DataTypes);
 
+  // Connect each cadet to their profile owner and related records or events.
   award.belongsTo(cadet, { as: "cadet", foreignKey: "cadetID"});
   cadet.hasMany(award, { as: "awards", foreignKey: "cadetID"});
   fitnessscore.belongsTo(cadet, { as: "cadet", foreignKey: "cadetID"});

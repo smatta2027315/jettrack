@@ -1,3 +1,4 @@
+// Purpose: View and edit a cadet's fitness, event/service, award, and promotion records.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import AppSidebar from "../components/AppSidebar";
@@ -8,6 +9,7 @@ import "./CadetRecords.css";
 const emptyFitness = { sitUps: "", pushUps: "", mileTime: "", assessmentDate: "" };
 
 export default function CadetRecords() {
+  // Determine access from the signed-in role and initialize cadet/record form state.
   const { user } = useAuth();
   const canEdit = ["Instructor", "Cadet Leader"].includes(user?.role);
   const canView = canEdit || user?.role === "Cadet";
@@ -30,6 +32,7 @@ export default function CadetRecords() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
+  // Load profiles visible to the current role and choose an initial cadet.
   useEffect(() => {
     let active = true;
 
@@ -62,6 +65,7 @@ export default function CadetRecords() {
     };
   }, [canView]);
 
+  // Fetch the selected cadet's full record history whenever the selection changes.
   useEffect(() => {
     if (!selectedID) {
       setRecords(null);
@@ -95,6 +99,7 @@ export default function CadetRecords() {
     };
   }, [selectedID]);
 
+  // Resolve the selected profile and provide empty collections while records are loading.
   const selectedCadet = cadets.find((cadet) => cadet.cadetID === selectedID);
   const currentRecords = records || {
     fitness: emptyFitness,
@@ -104,12 +109,14 @@ export default function CadetRecords() {
   };
   const isEditing = mode === "edit";
 
+  // Change selected cadet and exit edit mode so data from one profile cannot carry over.
   function selectCadet(id) {
     setSelectedID(Number(id));
     setMode("view");
     setMessage("");
   }
 
+  // Populate text-based edit fields from existing record collections.
   function handleUpdate() {
     if (!records) return;
     setFormData({
@@ -134,6 +141,7 @@ export default function CadetRecords() {
     return value.split("\n").map((line) => line.trim()).filter(Boolean);
   }
 
+  // Convert the edited text fields into API data, save them, and refresh the view.
   async function handleSave() {
     setSaving(true);
     setRecordsError("");
@@ -185,6 +193,7 @@ export default function CadetRecords() {
     }
   }
 
+  // Discard pending edits and return to the saved record view.
   function cancelEdit() {
     setMode("view");
     setRecordsError("");
@@ -194,6 +203,7 @@ export default function CadetRecords() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view cadet records." />;
   }
 
+  // Render cadet selection/actions and the four categories of tracked records.
   return (
     <div className="cadet-records-page">
       <AppSidebar />
@@ -208,6 +218,7 @@ export default function CadetRecords() {
         {recordsError && <p className="error" role="alert">{recordsError}</p>}
         {message && <p className="records-message" role="status">{message}</p>}
 
+        {/* Keep identity controls beside the fitness, service, and achievement panels. */}
         <div className="records-content">
           <section className="records-cadet-section">
             <div className="records-avatar">
@@ -272,6 +283,7 @@ export default function CadetRecords() {
           ) : (
             <>
               <section className="records-card fitness-card">
+                {/* Show the selected cadet's latest fitness scores and dated assessments. */}
                 <h2>FITNESS SCORES</h2>
                 <div className="records-table">
                   <div className="records-row">
@@ -333,6 +345,7 @@ export default function CadetRecords() {
               </section>
 
               <section className="records-card events-card">
+                {/* List service events and the hours recorded for each event. */}
                 <h2>EVENTS &amp; SERVICE HOURS</h2>
                 <div className="records-table events-table">
                   <div className="records-row records-header-row">
@@ -363,6 +376,7 @@ export default function CadetRecords() {
               </section>
 
               <section className="records-card awards-card">
+                {/* Display promotion ranks and awards, with text editors when record editing is active. */}
                 <h2>AWARDS &amp; PROMOTIONS</h2>
                 <div className="records-award-section">
                   <h3>Promotions</h3>

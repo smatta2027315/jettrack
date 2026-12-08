@@ -1,8 +1,9 @@
+// Purpose: Return account details for the instructor-only user-management page.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models'); // adjust path if needed
 
-// GET /api/users - Return users from database (sorted by last name)
+// GET /api/users - Return users from database (sorted by last name).
 router.get('/', async (req, res) => {
   if (req.user.role !== 'Instructor') {
     return res.status(403).json({ error: 'Forbidden: Only instructors can access this endpoint' });

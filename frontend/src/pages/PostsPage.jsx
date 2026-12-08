@@ -1,3 +1,4 @@
+// Purpose: Load, display, and submit short posts associated with the signed-in user.
 import { useState, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 
@@ -9,6 +10,7 @@ export default function PostsPage() {
 
   
 
+  // Retrieve the latest posts and update the page's loading state.
   const fetchPosts = async () => {
     setLoading(true);
     const res = await fetch('/api/posts');
@@ -17,10 +19,12 @@ export default function PostsPage() {
     setLoading(false);
   };
 
+  // Load posts when the page first appears.
   useEffect(() => {
     fetchPosts();
   }, []);
 
+  // Publish non-empty post content and refresh the visible post list.
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!content.trim()) return;
@@ -36,6 +40,7 @@ export default function PostsPage() {
     await fetchPosts();
   };
 
+  // Render the post composer, loading state, and retrieved posts.
   return (
     <div>
       <h1>Posts</h1>

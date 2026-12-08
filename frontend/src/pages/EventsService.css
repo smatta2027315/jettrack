@@ -1,3 +1,5 @@
+/* Purpose: Style event and service-hour forms, event details, and service history. */
+/* Set up the page frame and navigation column beside the event-management content. */
 .events-service-page {
   position: fixed;
   inset: 0;
@@ -102,6 +104,7 @@
 }
 
 .events-panel {
+  /* Group related event or service-hour controls in a consistent card. */
   margin: 0 0 18px;
   padding: 16px;
   border: 2px solid #087dff;
@@ -199,6 +202,7 @@
 }
 
 .unit-events-layout {
+  /* Show the event list beside details for the selected event. */
   display: grid;
   grid-template-columns: minmax(190px, 0.8fr) minmax(0, 1.2fr);
   gap: 16px;
@@ -335,6 +339,7 @@
 }
 
 .service-history-panel {
+  /* Keep the editable service table inside its own panel. */
   overflow: hidden;
 }
 
@@ -382,6 +387,7 @@
 }
 
 @media (max-width: 650px) {
+  /* Stack forms and event details when the viewport is narrow. */
   .events-sidebar {
     width: 46px;
     min-width: 46px;

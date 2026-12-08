@@ -1,5 +1,5 @@
 
-
+/* Purpose: Style current fitness inputs, assessment history, and responsive page controls. */
 /* =================================
    MAIN PAGE
 ================================= */
@@ -218,8 +218,9 @@
 ================================= */
 
 .fitness-content {
-  flex: 1;
-  min-height: 0;
+  /* Organize the current assessment input area and its action controls. */
+  flex: 0 0 300px;
+  min-height: 300px;
 
   display: flex;
   align-items: stretch;
@@ -385,7 +386,7 @@
 }
 
 .fitness-history {
-  margin: 0 15px 14px;
+  margin: 24px 15px 14px;
   padding: 14px;
   border: 2px solid #087dff;
   border-radius: 12px;
@@ -451,6 +452,7 @@
 ================================= */
 
 @media (max-width: 750px) {
+  /* Reflow the fitness page for narrow screens. */
 
   .fitness-main {
     padding: 10px;
@@ -485,7 +487,7 @@
   }
 
   .fitness-history {
-    margin: 0 0 12px;
+    margin: 24px 0 12px;
   }
 
   .fitness-inputs {

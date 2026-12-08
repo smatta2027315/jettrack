@@ -1,8 +1,10 @@
+// Purpose: Create a pending user account and explain that an instructor must assign its role.
 import { useState } from 'react';
 import { useAuth } from '../AuthContext';
 import { Link } from 'react-router-dom';
 
 export default function Register({ onSwitch }) {
+  // Keep registration inputs and request status in component state.
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [first_name, setFirstname] = useState('');
@@ -11,6 +13,7 @@ export default function Register({ onSwitch }) {
   const [registered, setRegistered] = useState(false);
   const { register } = useAuth();
 
+  // Submit new account details and switch to the approval confirmation after success.
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
@@ -22,6 +25,7 @@ export default function Register({ onSwitch }) {
     }
   };
 
+  // Render the registration form or the account-created confirmation.
   return (
     <div className="register-page">
       <div className="auth-box">

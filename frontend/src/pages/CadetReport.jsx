@@ -1,3 +1,4 @@
+// Purpose: Build a printable cadet history report from profile and record API data.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import AppSidebar from "../components/AppSidebar";
@@ -7,12 +8,14 @@ import "./CadetReport.css";
 
 const readableRoles = ["Instructor", "Cadet Leader", "Cadet"];
 
+// Format an ISO date for the report while preserving unparseable source values.
 function displayDate(value) {
   if (!value) return "Date not recorded";
   const date = new Date(`${value}T00:00:00`);
   return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
 }
 
+// Render a reusable report table or its empty-state message.
 function ReportTable({ headers, rows, emptyMessage }) {
   return rows.length === 0 ? (
     <p className="report-empty">{emptyMessage}</p>
@@ -39,6 +42,7 @@ function ReportTable({ headers, rows, emptyMessage }) {
 }
 
 export default function CadetReport() {
+  // Track role access, selected cadet, loaded record history, and request status.
   const { user } = useAuth();
   const canView = readableRoles.includes(user?.role);
   const canSelectCadet = ["Instructor", "Cadet Leader"].includes(user?.role);
@@ -50,6 +54,7 @@ export default function CadetReport() {
   const [loadingRecords, setLoadingRecords] = useState(false);
   const [error, setError] = useState("");
 
+  // Load accessible cadets and prefer the signed-in user's own profile when available.
   useEffect(() => {
     let active = true;
 
@@ -83,6 +88,7 @@ export default function CadetReport() {
     };
   }, [canView, loggedInUserID]);
 
+  // Load report records for the currently selected cadet.
   useEffect(() => {
     if (!selectedID) {
       setRecords(null);
@@ -124,6 +130,7 @@ export default function CadetReport() {
   const promotions = records?.promotions || [];
   const awards = records?.awards || [];
 
+  // Temporarily set the browser tab title to identify the cadet in the report.
   useEffect(() => {
     const previousTitle = document.title;
     if (selectedCadet) {
@@ -138,6 +145,7 @@ export default function CadetReport() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to generate cadet reports." />;
   }
 
+  // Render cadet controls and the profile/history sections used for printing or PDF output.
   return (
     <div className="cadet-report-page">
       <AppSidebar />
@@ -189,6 +197,7 @@ export default function CadetReport() {
             </header>
 
             <section className="report-section">
+              {/* Summarize the selected cadet's profile and current placement. */}
               <h3>Cadet Profile</h3>
               <dl className="report-profile-grid">
                 <div><dt>Name</dt><dd>{selectedCadet.first_name} {selectedCadet.last_name}</dd></div>
@@ -201,6 +210,7 @@ export default function CadetReport() {
             </section>
 
             <section className="report-section">
+              {/* Include each dated fitness assessment in the printable report. */}
               <h3>Fitness Assessment History</h3>
               <ReportTable
                 headers={["Assessment date", "Sit-ups", "Push-ups", "Mile time"]}
@@ -213,6 +223,7 @@ export default function CadetReport() {
             </section>
 
             <section className="report-section">
+              {/* Show promotion history, falling back to the current rank when no history exists. */}
               <h3>Rank and Promotion History</h3>
               <ReportTable
                 headers={["Date", "Rank"]}
@@ -225,6 +236,7 @@ export default function CadetReport() {
             </section>
 
             <section className="report-section">
+              {/* List awards with the date and description recorded for each item. */}
               <h3>Awards</h3>
               <ReportTable
                 headers={["Date awarded", "Award", "Description"]}
@@ -237,6 +249,7 @@ export default function CadetReport() {
             </section>
 
             <section className="report-section">
+              {/* Summarize event participation and the service hours earned. */}
               <h3>Events and Service Hours</h3>
               <ReportTable
                 headers={["Date", "Event", "Hours"]}

@@ -1,4 +1,5 @@
 
+// Purpose: Define public routes, role-specific dashboards, and the feature pages available in JetTrack.
 import './App.css';
 import { Routes, Route, Link } from 'react-router-dom';
 import { useAuth } from './AuthContext';
@@ -24,7 +25,7 @@ import PageNotice from './components/PageNotice';
 function App() {
   const { user } = useAuth();
 
-
+  // Public navigation is shown only when no authenticated user is present.
   return (
     <div>
       {!user && <header className="app-public-nav">
@@ -40,7 +41,7 @@ function App() {
 
       <main>
         <Routes>
-          {/* Main Dashboard */}
+          {/* Route the home page to the dashboard that matches the signed-in user's role. */}
           <Route
             path="/"
             element={
@@ -62,25 +63,25 @@ function App() {
           />
 
 
-          {/* Authentication */}
+          {/* Public account routes handle registration and sign-in. */}
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
 
-          {/* Cadet Management */}
+          {/* Profile and record pages provide cadet information and history. */}
           <Route path="/cadet-profiles" element={<CadetProfiles />} />
           <Route path="/cadet-records" element={<CadetRecords />} />
 
 
-          {/* Events and Service */}
+          {/* Event and service-hour tools manage unit activities. */}
           <Route path="/events-service" element={<EventsService />} />
 
 
-          {/* Awards and Promotions */}
+          {/* Promotion and award tracking records cadet achievements. */}
           <Route path="/awards-promotions" element={<AwardsPromotions />} />
 
 
-          {/* Fitness Management */}
+          {/* Fitness and reporting routes display assessment history and printable summaries. */}
           <Route path="/fitness-management" element={<FitnessManagement />} />
           <Route path="/cadet-report" element={<CadetReport />} />
           <Route

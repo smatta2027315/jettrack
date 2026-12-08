@@ -1,6 +1,6 @@
 
 
-
+// Purpose: Show cadets their role-checked dashboard and shortcuts to profile and record tracking.
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
 import AppSidebar from '../components/AppSidebar';
@@ -11,21 +11,21 @@ export default function CadetHome() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // Cadet Dashboard Buttons
+  // Configure the image tiles and routes available on the cadet dashboard.
   const dashboardButtons = [
     {
-      title: "CADET PROFILE",
+      title: "CADET PROFILES",
       image: "/images/cadet-profile.png",
       path: "/cadet-profiles",
     },
     {
-      title: "CADET RECORD",
+      title: "CADET RECORD TRACKING",
       image: "/images/cadet-records.png",
       path: "/cadet-records",
     },
   ];
 
-  // Display loading message if user information is unavailable
+  // Show a loading or access message before rendering the cadet-only dashboard.
   if (!user) {
     return <PageNotice title="DASHBOARD" message="Loading Cadet Dashboard..." />;
   }
@@ -40,7 +40,7 @@ export default function CadetHome() {
 
       <AppSidebar />
 
-      {/* Main Dashboard */}
+      {/* Present the welcome header and the two image-based cadet shortcuts. */}
       <main className="leader-main">
 
         {/* Welcome Header */}

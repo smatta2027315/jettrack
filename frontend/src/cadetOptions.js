@@ -1,3 +1,4 @@
+// Purpose: Centralize the cadet rank and leadership-position choices used by profile forms.
 export const cadetRanks = {
   enlisted: [
     "Cadet Airman Basic",

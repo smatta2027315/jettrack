@@ -1,3 +1,4 @@
+// Purpose: Render the shared navigation sidebar and handle sign-out for authenticated pages.
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../AuthContext";
 import "./AppSidebar.css";
@@ -12,6 +13,7 @@ const navigationItems = [
   { label: "Generate Report", to: "/cadet-report", icon: "report" },
 ];
 
+// Map each navigation key to its inline SVG icon.
 function SidebarIcon({ name }) {
   const paths = {
     home: <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />,
@@ -48,11 +50,13 @@ export default function AppSidebar() {
     ? [...navigationItems, { label: "Users", to: "/users", icon: "users" }]
     : navigationItems;
 
+  // End the session and return the user to the sign-in page.
   async function handleLogout() {
     await logout();
     navigate("/login", { replace: true });
   }
 
+  // Display role-appropriate navigation links and the shared logout action.
   return (
     <aside className="app-sidebar">
       <Link className="app-sidebar-brand" to="/" aria-label="JET TRACK home">

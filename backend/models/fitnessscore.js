@@ -1,3 +1,4 @@
+// Purpose: Map cadet fitness assessment dates and scores to the fitnessscore table.
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('fitnessscore', {

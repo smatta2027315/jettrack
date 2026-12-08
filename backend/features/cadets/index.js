@@ -1,3 +1,4 @@
+// Purpose: Authenticate cadet API requests and mount profile listing, lookup, creation, and update routes.
 const express = require('express');
 const router = express.Router();
 

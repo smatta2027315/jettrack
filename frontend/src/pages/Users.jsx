@@ -1,3 +1,4 @@
+// Purpose: Allow instructors to review accounts and assign or change user roles.
 import { useEffect, useState } from 'react';
 import AppSidebar from '../components/AppSidebar';
 import PageHeader from '../components/PageHeader';
@@ -6,6 +7,7 @@ import './Users.css';
 const SUPER_INSTRUCTOR_EMAIL = 'matta@gmail.com';
 
 export default function Users() {
+  // Keep account data, unsaved role choices, and request feedback in page state.
   const [users, setUsers] = useState([]);
   const [roleDrafts, setRoleDrafts] = useState({});
   const [loading, setLoading] = useState(true);
@@ -14,6 +16,7 @@ export default function Users() {
   const [assignmentMessage, setAssignmentMessage] = useState('');
   const [savingUserID, setSavingUserID] = useState(null);
 
+  // Load the user list when the role-management page is opened.
   useEffect(() => {
     async function fetchUsers() {
       try {
@@ -39,6 +42,7 @@ export default function Users() {
     fetchUsers();
   }, []);
 
+  // Save a role assignment and update the matching row without reloading the page.
   async function assignRole(userID, role) {
     setAssignmentError('');
     setAssignmentMessage('');
@@ -72,6 +76,7 @@ export default function Users() {
     }
   }
 
+  // Render account status and the role selector for each unlocked user.
   return (
     <div className="users-screen">
       <AppSidebar />
@@ -88,6 +93,7 @@ export default function Users() {
           <p className="users-alert" role="alert">{error}</p>
         ) : (
           <section className="users-panel" aria-label="User accounts">
+            {/* List account identity and status beside each editable role assignment. */}
             {assignmentError && <p className="users-alert" role="alert">{assignmentError}</p>}
             {assignmentMessage && <p className="users-success" role="status">{assignmentMessage}</p>}
             {users.length === 0 ? (

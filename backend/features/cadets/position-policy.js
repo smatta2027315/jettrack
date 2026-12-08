@@ -1,3 +1,4 @@
+// Purpose: Define valid cadet leadership positions and map profile positions to application roles.
 const cadetPositions = [
   'Cadet',
   'Corps commander',
@@ -22,9 +23,11 @@ const cadetPositions = [
 ];
 
 function isValidCadetPosition(position) {
+  // Keep the legacy generic leadership label valid for existing profiles.
   return cadetPositions.includes(position) || position === 'Cadet Leader';
 }
 
+// Cadets with the base position use the Cadet role; all leadership positions use Cadet Leader.
 function roleForCadetPosition(position) {
   return position === 'Cadet' ? 'Cadet' : 'Cadet Leader';
 }

@@ -1,3 +1,5 @@
+/* Purpose: Style the shared page title, home logo, and optional accessory image. */
+/* Balance the brand, centered title, and right-side content in a three-column header. */
 .page-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
@@ -57,6 +59,7 @@
 }
 
 @media (max-width: 700px) {
+  /* Shrink the header and hide optional accessory content when screen space is limited. */
   .page-header {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
     gap: 6px;

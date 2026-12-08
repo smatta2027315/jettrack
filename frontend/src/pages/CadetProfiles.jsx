@@ -1,5 +1,5 @@
 
-
+// Purpose: Let permitted users view cadet profiles, and let instructors or cadet leaders update authorized profiles.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import { cadetPositions, cadetRanks } from "../cadetOptions";
@@ -12,11 +12,13 @@ const cadetFlights = ["Alpha", "Bravo", "Charlie"];
 const cadetGrades = [8, 9, 10, 11, 12];
 
 export default function CadetProfiles() {
+  // Derive page capabilities from the signed-in role and keep profile/form state together.
   const { user } = useAuth();
   const isInstructor = user?.role === "Instructor";
   const isCadetLeader = user?.role === "Cadet Leader";
   const canViewProfiles = isInstructor || isCadetLeader || user?.role === "Cadet";
   const canSelectCadet = isInstructor || isCadetLeader;
+  const currentUserID = user?.userID ?? user?.userid;
 
   const [cadets, setCadets] = useState([]);
   const [cadetsLoading, setCadetsLoading] = useState(false);
@@ -31,6 +33,7 @@ export default function CadetProfiles() {
 
   const [mode, setMode] = useState("view");
 
+  // Load profiles available to this role and default leaders to their own profile.
   useEffect(() => {
     if (!canViewProfiles) return;
 
@@ -54,7 +57,10 @@ export default function CadetProfiles() {
 
         if (active) {
           setCadets(result);
-          setSelectedID(result[0]?.cadetID ?? null);
+          const ownProfile = result.find((cadet) => (
+            currentUserID != null && String(cadet.userID) === String(currentUserID)
+          ));
+          setSelectedID(ownProfile?.cadetID ?? result[0]?.cadetID ?? null);
         }
       } catch (err) {
         if (active) setCadetsError(err.message || "Unable to load cadets.");
@@ -67,9 +73,14 @@ export default function CadetProfiles() {
     return () => {
       active = false;
     };
-  }, [canViewProfiles]);
+  }, [canViewProfiles, currentUserID]);
 
   const selectedCadet = cadets.find((cadet) => cadet.cadetID === selectedID);
+  const canUpdateSelected = isInstructor || (
+    isCadetLeader &&
+    currentUserID != null &&
+    String(selectedCadet?.userID) === String(currentUserID)
+  );
   const selectedUser = availableUsers.find((availableUser) => (
     availableUser.userID === Number(selectedUserID)
   ));
@@ -85,7 +96,7 @@ export default function CadetProfiles() {
 
   const [formData, setFormData] = useState(emptyProfile);
 
-  // Update displayed form when selecting a cadet
+  // Switch the displayed profile and discard any unsaved edit state.
   function selectCadet(id) {
     setSelectedID(Number(id));
     setMode("view");
@@ -94,7 +105,7 @@ export default function CadetProfiles() {
     setSaveMessage("");
   }
 
-  // Update an individual field
+  // Keep the selected form field synchronized with user input.
   function handleChange(e) {
     const { name, value } = e.target;
 
@@ -104,7 +115,7 @@ export default function CadetProfiles() {
     }));
   }
 
-  // Start editing an existing profile
+  // Copy the selected profile into the editable form.
   function handleUpdate() {
     if (!selectedCadet) return;
 
@@ -122,6 +133,7 @@ export default function CadetProfiles() {
     setMode("edit");
   }
 
+  // Load unprofiled cadet accounts before starting an instructor-only profile creation.
   async function handleAdd() {
     setSaveError("");
     setSaveMessage("");
@@ -153,6 +165,7 @@ export default function CadetProfiles() {
     }
   }
 
+  // Create or update a cadet profile, then refresh the page's local profile data.
   async function handleSave() {
     setSaving(true);
     setSaveError("");
@@ -209,6 +222,7 @@ export default function CadetProfiles() {
     }
   }
 
+  // Leave the form without saving its pending changes.
   function cancelEdit() {
     setMode("view");
     setSaveError("");
@@ -216,7 +230,7 @@ export default function CadetProfiles() {
     setFormData(emptyProfile);
   }
 
-  // Display the selected profile or editing form
+  // Choose between saved profile data and the active form values for rendering.
   const profile = mode === "view" ? selectedCadet : formData;
 
   const fields = [
@@ -231,6 +245,7 @@ export default function CadetProfiles() {
     return <PageNotice title="ACCESS DENIED" message="You do not have permission to view cadet profiles." />;
   }
 
+  // Render the avatar/name selector, profile fields, and role-appropriate actions.
   return (
     <div className="cadet-profile-page">
 
@@ -245,11 +260,15 @@ export default function CadetProfiles() {
           imageClassName="page-header-image-lowered"
         />
 
-        {/* PROFILE AVATAR */}
+        {/* Show the selected cadet identity and expose selection when the role permits it. */}
         <section className="profile-avatar-section">
           <div className="profile-avatar">
             <img src="/images/cadet-avatar.png" alt="Cadet profile" />
           </div>
+
+          {mode !== "add" && selectedCadet && (
+            <h3>{selectedCadet.last_name}, {selectedCadet.first_name}</h3>
+          )}
 
           {canSelectCadet && mode !== "add" && (
             <select
@@ -311,7 +330,7 @@ export default function CadetProfiles() {
           )}
         </section>
 
-        {/* PROFILE INFORMATION */}
+        {/* Display profile values or editable inputs for the selected cadet. */}
         <section className="profile-table">
 
           {mode === "view" && !selectedCadet ? (
@@ -415,18 +434,20 @@ export default function CadetProfiles() {
 
         </section>
 
-        {/* INSTRUCTOR CONTROLS */}
-        {isInstructor && (
+        {/* Offer add/update/save controls only when the current user can edit this profile. */}
+        {canUpdateSelected && (
           <section className="profile-actions">
             {saveError && <p className="error" role="alert">{saveError}</p>}
             {saveMessage && <p className="profile-save-message" role="status">{saveMessage}</p>}
 
-            <button
-              onClick={handleAdd}
-              disabled={mode !== "view" || loadingAvailableUsers}
-            >
-              Add Cadet Profile
-            </button>
+            {isInstructor && (
+              <button
+                onClick={handleAdd}
+                disabled={mode !== "view" || loadingAvailableUsers}
+              >
+                Add Cadet Profile
+              </button>
+            )}
 
             <button
               onClick={handleUpdate}

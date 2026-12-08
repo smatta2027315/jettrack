@@ -1,3 +1,5 @@
+/* Purpose: Style the cadet report screen, printable report content, and paper layout. */
+/* Keep report controls and loading feedback distinct from the report document. */
 .cadet-report-page {
   position: fixed;
   inset: 0;
@@ -69,6 +71,7 @@
 }
 
 .report-document {
+  /* Format the report as a readable, centered document on screen. */
   width: min(100%, 1000px);
   margin: 0 auto;
   padding: clamp(18px, 4vw, 42px);
@@ -189,6 +192,7 @@
 }
 
 @media print {
+  /* Hide interactive controls and remove screen styling from the printed/PDF report. */
   @page {
     margin: 14mm;
   }

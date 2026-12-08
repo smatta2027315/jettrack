@@ -1,3 +1,4 @@
+// Purpose: Show a standard page heading with a status or access message.
 import PageHeader from "./PageHeader";
 import "./PageNotice.css";
 

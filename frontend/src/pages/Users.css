@@ -1,3 +1,5 @@
+/* Purpose: Style the instructor user-management page, account table, and role controls. */
+/* Create a full-page frame with a scrollable main content area. */
 .users-screen {
   position: fixed;
   inset: 0;
@@ -53,6 +55,7 @@
 }
 
 .users-panel {
+  /* Group account rows and feedback in a contrasting management panel. */
   padding: 16px;
   border: 2px solid #087dff;
   border-radius: 14px;
@@ -86,6 +89,7 @@
 }
 
 .user-role-actions {
+  /* Keep each account's role selector and save button aligned together. */
   display: flex;
   align-items: center;
   gap: 8px;
@@ -150,6 +154,7 @@
 }
 
 @media (max-width: 700px) {
+  /* Reduce spacing and table padding on mobile screens. */
   .users-main {
     padding: 12px;
   }

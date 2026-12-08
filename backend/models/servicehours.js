@@ -1,3 +1,4 @@
+// Purpose: Map a cadet's hours for a unit event and service date to the servicehours table.
 const Sequelize = require('sequelize');
 module.exports = function(sequelize, DataTypes) {
   return sequelize.define('servicehours', {

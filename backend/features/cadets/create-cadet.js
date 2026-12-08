@@ -1,9 +1,11 @@
+// Purpose: Create a cadet profile for an eligible account and synchronize its role with its position.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
 const { isSuperInstructor } = require('../users/role-policy');
 const { isValidCadetPosition, roleForCadetPosition } = require('./position-policy');
 
+// Create the profile and update the user's role together so either both changes succeed or neither does.
 router.post('/', async (req, res) => {
   if (req.user.role !== 'Instructor') {
     return res.status(403).json({ error: 'Forbidden: Only instructors can create cadet profiles' });

@@ -1,8 +1,9 @@
+// Purpose: List cadet profiles visible to the current role and offer eligible accounts for profile creation.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models'); // adjust path if needed
 
-// GET /api/cadets - Return cadets with their user details
+// GET /api/cadets - Return cadets with their user details.
 router.get('/', async (req, res) => {
   if (!['Instructor', 'Cadet Leader', 'Cadet'].includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot view cadet profiles' });
@@ -37,6 +38,7 @@ router.get('/', async (req, res) => {
   }
 });
 
+// GET /api/cadets/available-users - List unprofiled Cadet accounts for instructors.
 router.get('/available-users', async (req, res) => {
   if (req.user.role !== 'Instructor') {
     return res.status(403).json({ error: 'Forbidden: Only instructors can add cadet profiles' });

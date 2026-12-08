@@ -1,5 +1,5 @@
 
-
+// Purpose: Show instructors and cadet leaders their role-checked dashboard shortcuts.
 import { useAuth } from '../AuthContext';
 import { useNavigate } from 'react-router-dom';
 import AppSidebar from '../components/AppSidebar';
@@ -10,7 +10,7 @@ export default function LeaderHome() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  // NEW: Dashboard buttons and their destination pages
+  // Configure the management tiles and their destination routes.
   const dashboardButtons = [
     {
       title: "CADET PROFILE",
@@ -39,7 +39,7 @@ export default function LeaderHome() {
     },
   ];
 
-  // Display loading message if user information is unavailable
+  // Show a loading or access message before rendering the leader dashboard.
   if (!user) {
     return <PageNotice title="DASHBOARD" message="Loading Leader Dashboard..." />;
   }
@@ -57,7 +57,7 @@ export default function LeaderHome() {
 
       <AppSidebar />
 
-      {/* Main Dashboard */}
+      {/* Present the welcome header and links to the unit-management features. */}
       <main className="leader-main">
 
         {/* Welcome Header */}

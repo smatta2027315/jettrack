@@ -1,8 +1,9 @@
+// Purpose: Return one cadet profile, restricting Cadet-role users to their own account.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
 
-// GET /api/cadets/:cadetID - Return one cadet with their user details
+// GET /api/cadets/:cadetID - Return one cadet with their user details.
 router.get('/:cadetID', async (req, res) => {
   if (!['Instructor', 'Cadet Leader', 'Cadet'].includes(req.user.role)) {
     return res.status(403).json({ error: 'Forbidden: You cannot view cadet profiles' });

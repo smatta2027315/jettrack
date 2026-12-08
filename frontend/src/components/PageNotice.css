@@ -1,3 +1,4 @@
+/* Purpose: Style full-page access, loading, and account-status notices. */
 .page-notice {
   min-height: 100vh;
   padding: 12px clamp(14px, 3vw, 36px);

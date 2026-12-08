@@ -1,9 +1,10 @@
-
+// Purpose: Display a reusable placeholder page for a feature that is not yet implemented.
 import { useNavigate } from "react-router-dom";
 
 export default function FeaturePage({ title, description }) {
   const navigate = useNavigate();
 
+  // Show the feature description and provide a route back to the dashboard.
   return (
     <div className="feature-page">
 

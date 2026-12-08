@@ -1,3 +1,4 @@
+// Purpose: Protect user-management routes with authentication and mount user listing and role updates.
 const express = require('express');
 const router = express.Router();
 
