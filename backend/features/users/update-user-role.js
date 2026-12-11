@@ -1,4 +1,4 @@
-// Purpose: Allow instructors to assign approved roles while protecting the reserved instructor account.
+// Purpose: Let instructors assign roles while keeping accounts pending until their next sign-in.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
@@ -6,7 +6,7 @@ const { isSuperInstructor } = require('./role-policy');
 
 const allowedRoles = ['Cadet', 'Cadet Leader', 'Instructor'];
 
-// Change a user's role transactionally and activate newly assigned pending accounts.
+// Change a user's role transactionally and require a sign-in before marking the account active.
 router.patch('/:userID/role', async (req, res) => {
   if (req.user.role !== 'Instructor') {
     return res.status(403).json({ error: 'Forbidden: Only instructors can assign roles' });
@@ -30,10 +30,11 @@ router.patch('/:userID/role', async (req, res) => {
         return { error: 'role-locked' };
       }
 
-      const updates = { role, roleApprovedBy: req.user.id };
-      if (!account.role && account.accountStatus === 'pending') {
-        updates.accountStatus = 'active';
-      }
+      const updates = {
+        role,
+        roleApprovedBy: req.user.id,
+        accountStatus: 'pending',
+      };
 
       await account.update(updates, { transaction });
 

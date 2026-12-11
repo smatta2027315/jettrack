@@ -309,25 +309,25 @@
   overflow-wrap: anywhere;
 }
 
-/* =================================
-   SAVE BUTTON
-================================= */
-
 .profile-actions .profile-save-button {
-  position: fixed;
-
-  right: 2%;
-  bottom: 3%;
-
-  width: 100px;
-
-  padding: 12px;
-
+  width: 100%;
   background-color: #579af5;
   color: white;
 
   font-size: 12px;
   font-weight: bold;
+}
+
+/* Keep the decorative mascot in the lower-right corner beneath the profile actions. */
+.profile-mascot {
+  position: absolute;
+  right: 3%;
+  bottom: 3%;
+  width: clamp(100px, 15vw, 170px);
+  max-height: 24vh;
+  object-fit: contain;
+  object-position: bottom right;
+  pointer-events: none;
 }
 
 /* =================================
@@ -365,8 +365,11 @@
     margin: 15px auto;
   }
 
-  .profile-actions .profile-save-button {
+  .profile-mascot {
     position: static;
-    width: 100%;
+    display: block;
+    width: clamp(110px, 40vw, 180px);
+    max-height: none;
+    margin: 0 2% 16px auto;
   }
 }

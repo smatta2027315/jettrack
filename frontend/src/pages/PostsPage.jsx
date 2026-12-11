@@ -1,4 +1,5 @@
 // Purpose: Load, display, and submit short posts associated with the signed-in user.
+// The was to act like a reference page when creating the other .jsx pages
 import { useState, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 

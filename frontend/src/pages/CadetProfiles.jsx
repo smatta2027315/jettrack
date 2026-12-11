@@ -1,5 +1,5 @@
 
-// Purpose: Let permitted users view cadet profiles, and let instructors or cadet leaders update authorized profiles.
+// Purpose: Let permitted users view cadet profiles and let instructors or cadet leaders update profiles.
 import { useEffect, useState } from "react";
 import { useAuth } from "../AuthContext";
 import { cadetPositions, cadetRanks } from "../cadetOptions";
@@ -76,11 +76,7 @@ export default function CadetProfiles() {
   }, [canViewProfiles, currentUserID]);
 
   const selectedCadet = cadets.find((cadet) => cadet.cadetID === selectedID);
-  const canUpdateSelected = isInstructor || (
-    isCadetLeader &&
-    currentUserID != null &&
-    String(selectedCadet?.userID) === String(currentUserID)
-  );
+  const canUpdateSelected = isInstructor || isCadetLeader;
   const selectedUser = availableUsers.find((availableUser) => (
     availableUser.userID === Number(selectedUserID)
   ));
@@ -478,6 +474,13 @@ export default function CadetProfiles() {
           </section>
         )}
 
+        <img
+          className="profile-mascot"
+          src="/images/cadet-mascot.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+        />
       </main>
     </div>
   );

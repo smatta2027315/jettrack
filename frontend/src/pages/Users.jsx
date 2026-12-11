@@ -12,13 +12,16 @@ export default function Users() {
   const [roleDrafts, setRoleDrafts] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [refreshError, setRefreshError] = useState('');
   const [assignmentError, setAssignmentError] = useState('');
   const [assignmentMessage, setAssignmentMessage] = useState('');
   const [savingUserID, setSavingUserID] = useState(null);
 
-  // Load the user list when the role-management page is opened.
+  // Load the user list and periodically refresh status changes after users sign in.
   useEffect(() => {
-    async function fetchUsers() {
+    let active = true;
+
+    async function fetchUsers(isInitialLoad = false) {
       try {
         const response = await fetch('/api/users', { credentials: 'include' });
         if (!response.ok) {
@@ -31,15 +34,29 @@ export default function Users() {
           throw new Error('The server returned an invalid users response.');
         }
 
+        if (!active) return;
         setUsers(result);
+        setError('');
+        setRefreshError('');
       } catch (err) {
-        setError(err.message || 'Unable to load users.');
+        if (!active) return;
+        const message = err.message || 'Unable to load users.';
+        if (isInitialLoad) setError(message);
+        else setRefreshError(message);
       } finally {
-        setLoading(false);
+        if (active && isInitialLoad) setLoading(false);
       }
     }
 
-    fetchUsers();
+    fetchUsers(true);
+    const refreshInterval = window.setInterval(() => {
+      if (document.visibilityState === 'visible') fetchUsers();
+    }, 15000);
+
+    return () => {
+      active = false;
+      window.clearInterval(refreshInterval);
+    };
   }, []);
 
   // Save a role assignment and update the matching row without reloading the page.
@@ -68,7 +85,7 @@ export default function Users() {
         delete nextDrafts[userID];
         return nextDrafts;
       });
-      setAssignmentMessage('Role updated. The user will see the correct dashboard after refreshing or signing in again.');
+      setAssignmentMessage('Role updated. The account will remain pending until the user signs in.');
     } catch (err) {
       setAssignmentError(err.message || 'Unable to assign role.');
     } finally {
@@ -96,6 +113,7 @@ export default function Users() {
             {/* List account identity and status beside each editable role assignment. */}
             {assignmentError && <p className="users-alert" role="alert">{assignmentError}</p>}
             {assignmentMessage && <p className="users-success" role="status">{assignmentMessage}</p>}
+            {refreshError && <p className="users-alert" role="alert">{refreshError}</p>}
             {users.length === 0 ? (
               <p>No users found.</p>
             ) : (
@@ -121,7 +139,11 @@ export default function Users() {
                           <td>{name}</td>
                           <td>{user.email}</td>
                           <td>{user.role || 'Unassigned'}</td>
-                          <td>{user.accountStatus || '—'}</td>
+                          <td>
+                            {user.accountStatus
+                              ? `${user.accountStatus[0].toUpperCase()}${user.accountStatus.slice(1)}`
+                              : '—'}
+                          </td>
                           <td>
                             {roleLocked ? (
                               <span className="user-role-locked">Super Instructor - role locked</span>

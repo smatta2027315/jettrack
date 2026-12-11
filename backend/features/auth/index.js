@@ -80,6 +80,11 @@ router.post('/login', async (req, res) => {
   const match = await bcrypt.compare(password, user.password_hash || '');
   if (!match) return res.status(401).json({ error: 'Invalid credentials' });
 
+  // Mark an assigned account active only after its owner successfully signs in.
+  if (user.role && user.accountStatus === 'pending') {
+    await user.update({ accountStatus: 'active' });
+  }
+
   const token = jwt.sign({ userID: user.userID, email: user.email }, JWT_SECRET, { expiresIn: '7d' });
   setTokenCookie(res, token);
   return res.json({ user: { userid: user.userID, email: user.email, first_name: user.first_name, last_name: user.last_name, role: user.role, accountStatus: user.accountStatus } });

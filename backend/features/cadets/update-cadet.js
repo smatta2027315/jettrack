@@ -1,4 +1,4 @@
-// Purpose: Update cadet profile and identity fields with instructor-wide or leader-own-profile access.
+// Purpose: Update cadet profile and identity fields for instructors and cadet leaders.
 const express = require('express');
 const router = express.Router();
 const db = require('../../models');
@@ -41,9 +41,6 @@ router.put('/:cadetID', async (req, res) => {
       });
 
       if (!cadet) return null;
-      if (req.user.role === 'Cadet Leader' && cadet.userID !== req.user.id) {
-        return { error: 'not-owner' };
-      }
       if (isSuperInstructor(cadet.user.email)) {
         return { error: 'role-locked' };
       }
@@ -66,9 +63,6 @@ router.put('/:cadetID', async (req, res) => {
 
     if (!updatedCadet) {
       return res.status(404).json({ error: 'Cadet not found' });
-    }
-    if (updatedCadet.error === 'not-owner') {
-      return res.status(403).json({ error: 'Cadet Leaders can only update their own profile' });
     }
     if (updatedCadet.error === 'role-locked') {
       return res.status(403).json({ error: 'The Super Instructor account cannot be changed through cadet profiles' });

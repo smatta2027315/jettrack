@@ -1,4 +1,5 @@
 // Purpose: Create a post associated with the authenticated user.
+// Acts as a reference for other backend routes that require authentication.
 const express = require('express');
 const router = express.Router();
 const { randomUUID } = require('crypto');
